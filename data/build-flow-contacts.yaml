@@ -1,0 +1,19 @@
+# Sample contacts drawn in the homepage "From your laptop to your cloud"
+# animation (themes/vantage/templates/index.html, #laptop-to-cloud). They
+# mirror the demo contact app Vantage builds from "create a contact app".
+#
+# Stage 1 draws them as rows of the Vantage admin grid; stages 2 and 3 as
+# cards in the React frontend, four to a row. `status` is lead, customer,
+# partner or inactive; the stat tiles in the template count them by hand,
+# so keep those in step if you change a status. The one contact marked
+# `live` turns from lead into customer in stage 3, as if someone just
+# edited it, and the Leads and Customers tiles change with it.
+contacts:
+  - { name: Alice Johnson, initials: AJ, job: CEO, company: Acme Corp, email: alice@acme.example, status: customer, hue: 0 }
+  - { name: Ben Carter, initials: BC, job: Purchasing Manager, company: Acme Corp, email: ben@acme.example, status: lead, hue: 200, live: true }
+  - { name: Chloe Nguyen, initials: CN, job: Creative Director, company: Brightside Media, email: chloe@brightside.example, status: partner, hue: 165 }
+  - { name: Daniel Okafor, initials: DO, job: Account Lead, company: Brightside Media, email: daniel@brightside.example, status: lead, hue: 25 }
+  - { name: Emma Schmidt, initials: ES, job: Head of Operations, company: Northwind Traders, email: emma@northwind.example, status: customer, hue: 290 }
+  - { name: Farid Haddad, initials: FH, job: Buyer, company: Northwind Traders, email: farid@northwind.example, status: inactive, hue: 255 }
+  - { name: Grace Lee, initials: GL, job: CTO, company: Bluebird Health, email: grace@bluebird.example, status: customer, hue: 340 }
+  - { name: Hugo Martin, initials: HM, job: IT Manager, company: Bluebird Health, email: hugo@bluebird.example, status: lead, hue: 210 }
