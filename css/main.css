@@ -61,6 +61,21 @@
     h5,
     h6 {
         @apply font-semibold text-text-1 tracking-tight;
+        text-wrap: balance; /* even line lengths, no one-word last line */
+    }
+
+    /* Running text: avoid orphans and ragged breaks. */
+    p,
+    li,
+    dd,
+    blockquote,
+    figcaption {
+        text-wrap: pretty;
+    }
+    /* Centred intros under headings read better balanced. */
+    .text-center p,
+    p.text-center {
+        text-wrap: balance;
     }
 
     ::selection {
@@ -3040,5 +3055,1544 @@ body.ps {
     }
     to {
         top: calc(100% - 5px);
+    }
+}
+
+/* ---------- Build flow: "From your laptop to your cloud" (homepage) ----------
+
+   Three steps beside one mock window that plays eight scenes, following the
+   real flow of building a contact app with Vantage:
+
+   Step 1  1 start screen: the prompt types itself
+           2 backend checklist ticks over the empty admin
+           3 admin grid built
+   Step 2  4 agent asked for a frontend
+           5 browser: "your frontend is being built"
+           6 the React frontend: grid rows fly into contact cards
+   Step 3  7 back in Vantage: the agent asks for the database secret
+           8 the frontend on your domain, deployed, with a live edit
+
+   static/js/build-flow.js sets on .bf:
+     data-scene="1…8"         the scene being shown
+     data-step="1|2|3"        the step it belongs to
+     data-mode="app|web"      Vantage window or browser window
+     data-items="none|rows|cards"  how the sample contacts are drawn
+     data-building / data-built    scene 2 checklist progress
+     data-live                scene 8: a lead just turned into a customer
+   Elements shown only in some scenes carry .bf-in-N for each scene N.
+
+   Everything inside .bf-win is sized in em, and its font-size is 1/64 of
+   the frame's width, so the mock scales as one picture: 64em by 40em. */
+
+@layer components {
+    .bf {
+        --bf-ease: cubic-bezier(0.65, 0, 0.35, 1);
+        /* The Vantage app's own light theme */
+        --bf-app-bg: #f1f1f4;
+        --bf-app-panel: #fafafb;
+        --bf-app-line: #e2e2e8;
+        --bf-app-text: #2c2e3b;
+        --bf-app-text-2: #7a7d8f;
+        --bf-app-accent: #5b6cf0;
+        --bf-amber: #d97706;
+        /* Status colours, shared by the frontend's badges and tiles */
+        --bf-lead: #60a5fa;
+        --bf-customer: #34d399;
+        --bf-partner: #c084fc;
+        --bf-inactive: #9ca3af;
+        --bf-all: #a5b4fc;
+    }
+
+    /* ----- Layout: sticky visual + scrolling steps ----- */
+
+    .bf-stick {
+        position: sticky;
+        top: 4rem; /* under the h-16 header */
+        z-index: 10;
+        margin-inline: -1rem;
+        padding: 0.75rem 1rem 0.9rem;
+        background: var(--color-bg);
+        border-bottom: 1px solid var(--color-line);
+    }
+
+    /* Left column: the pinned text block and the scroll spacers share one
+       grid cell. Mobile pins the text just under the window (--bf-pin);
+       desktop centres it on the window (top and margins from build-flow.js). */
+    .bf-left {
+        display: grid;
+    }
+    .bf-copy,
+    .bf-steps {
+        grid-area: 1 / 1;
+    }
+    .bf-copy {
+        position: sticky;
+        top: var(--bf-pin, 24rem);
+        align-self: start;
+        display: grid;
+        padding-block: 1.5rem;
+    }
+    /* Step texts stack in one cell. On a step change the old text leaves
+       quickly (up when going forward, down when going back) and the new one
+       comes in line by line from the other side, its number popping in. */
+    .bf-step__body {
+        --bf-from: 1.75rem;
+        grid-area: 1 / 1;
+        align-self: center;
+        pointer-events: none;
+
+        > *,
+        li {
+            opacity: 0;
+            filter: blur(4px);
+            transform: translateY(var(--bf-from));
+            transition:
+                opacity 0.22s ease,
+                transform 0.3s ease,
+                filter 0.22s ease;
+        }
+        /* Lists fade by item, not as a whole. */
+        > ul {
+            opacity: 1;
+            filter: none;
+            transform: none;
+        }
+    }
+    /* Steps already passed sit above, so going back brings them down. */
+    .bf[data-step="2"] .bf-step__body[data-step="1"],
+    .bf[data-step="3"] .bf-step__body[data-step="1"],
+    .bf[data-step="3"] .bf-step__body[data-step="2"] {
+        --bf-from: -1.75rem;
+    }
+    .bf[data-step="1"] .bf-step__body[data-step="1"],
+    .bf[data-step="2"] .bf-step__body[data-step="2"],
+    .bf[data-step="3"] .bf-step__body[data-step="3"] {
+        pointer-events: auto;
+
+        > *,
+        li {
+            opacity: 1;
+            filter: none;
+            transform: none;
+            transition:
+                opacity 0.5s ease var(--d, 0s),
+                transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0s),
+                filter 0.5s ease var(--d, 0s);
+        }
+        > :nth-child(1) { --d: 0.15s; }
+        > :nth-child(2) { --d: 0.22s; }
+        > :nth-child(3) { --d: 0.29s; }
+        li:nth-child(1) { --d: 0.38s; }
+        li:nth-child(2) { --d: 0.45s; }
+        li:nth-child(3) { --d: 0.52s; }
+        li:nth-child(4) { --d: 0.59s; }
+    }
+    .bf-step {
+        min-height: calc(var(--n) * 28vh + 45vh);
+    }
+
+    @media (min-width: 64rem) {
+        .bf-stick {
+            top: max(5.5rem, calc(50vh - 17rem));
+            align-self: start;
+            margin: 0;
+            padding: 0;
+            background: none;
+            border: 0;
+        }
+        .bf-copy {
+            padding-block: 0;
+        }
+        .bf-steps {
+            padding-block: 0 20vh;
+        }
+        /* Tall enough to scroll through its scenes. */
+        .bf-step {
+            min-height: calc(var(--n) * 42vh);
+        }
+    }
+
+    .bf-step__num {
+        @apply flex items-center gap-3 font-mono text-[0.72rem] font-medium tracking-[0.18em] text-accent-400 uppercase;
+
+        /* Same circle as the progress rail's current step. */
+        span {
+            display: flex;
+            flex: none;
+            align-items: center;
+            justify-content: center;
+            width: 1.6rem;
+            height: 1.6rem;
+            font-size: 0.75rem;
+            letter-spacing: normal;
+            color: var(--color-accent-300);
+            border: 1.5px solid var(--color-accent-400);
+            border-radius: 50%;
+            box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent-500) 18%, transparent);
+        }
+    }
+
+    /* ----- Progress rail above the window, scene caption below ----- */
+
+    .bf-caption {
+        justify-items: center;
+        margin-top: 1.4rem;
+        font-size: 0.88rem;
+        color: var(--color-text-1);
+        text-align: center;
+    }
+
+    .bf-rail {
+        --p: 0;
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        margin-bottom: 2.5rem;
+
+        &::before,
+        &::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 16.66%;
+            height: 1px;
+        }
+        &::before {
+            right: 16.66%;
+            background: var(--color-line-strong);
+        }
+        &::after {
+            width: calc(var(--p) * 66.66%);
+            background: var(--color-accent-400);
+            transition: width 0.6s var(--bf-ease);
+        }
+        li {
+            display: flex;
+            justify-content: center;
+        }
+    }
+    /* Each step is a marker + label. The button's page-coloured background
+       hides the line behind it, so the line only shows between steps. */
+    .bf-rail__btn {
+        @apply relative z-10 inline-flex cursor-pointer items-center gap-2 whitespace-nowrap bg-bg px-2.5 py-1 font-mono text-[0.72rem] text-text-3 transition-colors hover:text-text-1;
+    }
+    .bf-rail__mark {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 1.35rem;
+        height: 1.35rem;
+        font-size: 0.68rem;
+        color: var(--color-text-3);
+        border: 1.5px solid var(--color-line-strong);
+        border-radius: 50%;
+        transition:
+            color 0.3s ease,
+            background-color 0.3s ease,
+            border-color 0.3s ease,
+            box-shadow 0.3s ease;
+    }
+    /* Labels: all from sm up; on phones only the current step's. */
+    .bf-rail__label {
+        @apply hidden sm:inline;
+    }
+    [aria-current="step"] .bf-rail__label {
+        @apply inline;
+    }
+
+    /* Current step */
+    .bf[data-step="1"] [data-goto="1"],
+    .bf[data-step="2"] [data-goto="2"],
+    .bf[data-step="3"] [data-goto="3"] {
+        @apply text-text-1;
+
+        .bf-rail__mark {
+            color: var(--color-accent-300);
+            border-color: var(--color-accent-400);
+            box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent-500) 18%, transparent);
+        }
+    }
+    /* Finished steps: the number gives way to a check. */
+    .bf[data-step="2"] [data-goto="1"],
+    .bf[data-step="3"] [data-goto="1"],
+    .bf[data-step="3"] [data-goto="2"] {
+        @apply text-text-2;
+
+        .bf-rail__mark {
+            color: transparent;
+            background: var(--color-accent-500)
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.5l2.3 2.3L11.5 6' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+                center / 100% no-repeat;
+            border-color: var(--color-accent-500);
+        }
+    }
+
+    /* Last scene: once the deploy card has ticked its last item, Cloud
+       deploy is finished too (it stays the current step, so its label stays
+       bright). An animation, so the check waits for the card. */
+    .bf[data-scene="8"] [data-goto="3"] .bf-rail__mark {
+        animation: bf-rail-done 0.35s ease 2.3s both;
+    }
+
+    /* ----- Scene visibility ----- */
+
+    .bf-stack {
+        display: grid;
+        > * {
+            grid-area: 1 / 1;
+        }
+    }
+
+    .bf [class*="bf-in-"] {
+        opacity: 0;
+        visibility: hidden;
+        transition:
+            opacity 0.35s ease,
+            visibility 0s linear 0.35s,
+            transform 0.5s var(--bf-ease);
+    }
+    .bf[data-scene="1"] .bf-in-1,
+    .bf[data-scene="2"] .bf-in-2,
+    .bf[data-scene="3"] .bf-in-3,
+    .bf[data-scene="4"] .bf-in-4,
+    .bf[data-scene="5"] .bf-in-5,
+    .bf[data-scene="6"] .bf-in-6,
+    .bf[data-scene="7"] .bf-in-7,
+    .bf[data-scene="8"] .bf-in-8 {
+        opacity: 1;
+        visibility: visible;
+        transition:
+            opacity 0.45s ease 0.2s,
+            visibility 0s,
+            transform 0.6s var(--bf-ease) 0.3s;
+    }
+
+    /* "Was / now" pairs flip when data-live is set in scene 8. */
+    .bf-was,
+    .bf-now {
+        font-style: normal;
+        transition: opacity 0.4s ease;
+    }
+    .bf-now,
+    .bf[data-scene="8"][data-live] .bf-was {
+        opacity: 0;
+    }
+    .bf[data-scene="8"][data-live] .bf-now {
+        opacity: 1;
+    }
+
+    /* ----- The window ----- */
+
+    .bf-frame {
+        container-type: inline-size;
+    }
+
+    .bf-win {
+        --bf-icon: 1.25em;
+        position: relative;
+        width: 100%;
+        height: 40em;
+        overflow: hidden;
+        font-size: calc(100cqw / 64);
+        line-height: 1.3;
+        color: var(--bf-app-text);
+        background: var(--bf-app-bg);
+        border: 1px solid var(--color-line-strong);
+        border-radius: 1.1em;
+        box-shadow:
+            0 0 0 1px rgba(0, 0, 0, 0.4),
+            0 24px 80px -24px rgba(0, 0, 0, 0.85),
+            0 0 64px -16px color-mix(in srgb, var(--color-accent-600) 30%, transparent);
+
+        .material-symbols-outlined {
+            vertical-align: middle;
+        }
+    }
+
+    .bf-bar {
+        position: relative;
+        display: flex;
+        align-items: center;
+        height: 3em;
+        padding-inline: 1.2em;
+        background: #e6e6ea;
+        border-bottom: 1px solid #d6d6dc;
+        transition:
+            background-color 0.6s ease,
+            border-color 0.6s ease;
+    }
+    .bf[data-mode="web"] .bf-bar {
+        background: #1d1d24;
+        border-color: #000;
+    }
+    .bf-lights {
+        display: flex;
+        gap: 0.55em;
+        i {
+            width: 0.95em;
+            height: 0.95em;
+            border-radius: 50%;
+            background: #ff5f57;
+        }
+        i:nth-child(2) {
+            background: #febc2e;
+        }
+        i:nth-child(3) {
+            background: #28c840;
+        }
+    }
+    .bf-bar__mid {
+        position: absolute;
+        left: 50%;
+        translate: -50% 0;
+        justify-items: center;
+        align-items: center;
+    }
+    .bf-title {
+        font-size: 1.05em;
+        font-weight: 600;
+        color: #5c5e6b;
+        white-space: nowrap;
+    }
+    .bf-url {
+        display: flex;
+        align-items: center;
+        gap: 0.5em;
+        width: 34em;
+        padding: 0.35em 1em;
+        font-size: 1em;
+        color: #e8e8ee;
+        background: #101016;
+        border-radius: 99em;
+        --bf-icon: 1.1em;
+
+        .material-symbols-outlined {
+            color: #8b8d9c;
+        }
+        .bf-url__lock {
+            color: var(--color-ok);
+        }
+    }
+
+    .bf-body {
+        position: absolute;
+        inset: 3em 0 0 0;
+    }
+    .bf-bg {
+        position: absolute;
+        inset: 0;
+    }
+    .bf-bg--app {
+        background: var(--bf-app-bg);
+    }
+    .bf-bg--web {
+        background:
+            radial-gradient(60% 70% at 15% 0%, rgba(79, 70, 229, 0.55), transparent 70%),
+            radial-gradient(55% 80% at 100% 100%, rgba(190, 24, 93, 0.6), transparent 70%),
+            linear-gradient(125deg, #1c1a5e 0%, #34147a 38%, #6b1463 72%, #8d1148 100%);
+    }
+
+    /* ----- The Vantage desktop app (data-mode="app") ----- */
+
+    .bf-app {
+        position: absolute;
+        inset: 0;
+        transition:
+            opacity 0.5s ease,
+            visibility 0s;
+    }
+    .bf[data-mode="web"] .bf-app {
+        opacity: 0;
+        visibility: hidden;
+        transition:
+            opacity 0.5s ease 0.1s,
+            visibility 0s linear 0.7s;
+    }
+
+    .bf-appbar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 17em;
+        display: flex;
+        align-items: center;
+        height: 2.8em;
+        padding-inline: 1.2em;
+        color: var(--bf-app-text-2);
+        background: var(--bf-app-panel);
+        border-bottom: 1px solid var(--bf-app-line);
+        transition: right 0.7s var(--bf-ease);
+        b {
+            color: var(--bf-app-text);
+        }
+    }
+    .bf[data-scene="1"] .bf-appbar {
+        right: 0;
+    }
+    .bf-appbar__proj {
+        transition: opacity 0.3s ease;
+    }
+    .bf[data-scene="1"] .bf-appbar__proj {
+        opacity: 0;
+    }
+    .bf-appbar__end {
+        display: flex;
+        align-items: center;
+        gap: 0.9em;
+        margin-left: auto;
+        --bf-icon: 1.2em;
+    }
+    .bf-appbar__ui {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3em;
+        padding: 0.15em 0.55em;
+        font-size: 0.92em;
+        color: var(--bf-app-text);
+        border-radius: 0.4em;
+        opacity: 0;
+        transition:
+            opacity 0.3s ease,
+            background-color 0.3s ease,
+            color 0.3s ease;
+    }
+    .bf[data-items="rows"] .bf-appbar__ui {
+        opacity: 1;
+    }
+    .bf[data-scene="4"] .bf-appbar__ui {
+        color: #fff;
+        background: var(--bf-app-accent);
+    }
+    .bf-appbar__on {
+        color: var(--bf-amber);
+    }
+
+    /* Scene 1: the start screen */
+    .bf-start {
+        position: absolute;
+        inset: 2.8em 0 0 0;
+        padding: 3.2em 2.6em 0;
+        text-align: center;
+    }
+    .bf-start__h {
+        font-size: 2.15em;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: #3d3f55;
+    }
+    .bf-start__sub {
+        margin-top: 0.3em;
+        font-size: 1.05em;
+        color: var(--bf-app-text-2);
+    }
+    .bf-start__row {
+        display: grid;
+        grid-template-columns: 1fr auto 1.55fr auto 1fr;
+        gap: 1em;
+        align-items: center;
+        margin-top: 2em;
+        text-align: left;
+    }
+    .bf-start__or {
+        font-size: 0.8em;
+        color: var(--bf-app-text-2);
+    }
+    .bf-start__card {
+        display: flex;
+        flex-direction: column;
+        gap: 0.45em;
+        padding: 1.1em 1.2em;
+        font-size: 0.9em;
+        color: var(--bf-app-text-2);
+        background: var(--bf-app-panel);
+        border: 1px solid var(--bf-app-line);
+        border-radius: 0.8em;
+        b {
+            color: var(--bf-app-text);
+        }
+    }
+    .bf-start__drop {
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        background: #f7f5ea;
+        border-style: dashed;
+        --bf-icon: 1.8em;
+        b {
+            font-size: 1.05em;
+        }
+    }
+    .bf-start__link {
+        color: var(--bf-app-accent);
+    }
+    .bf-start__prompt {
+        min-height: 12.4em;
+        font-size: 1em;
+        background: #fff;
+        box-shadow: 0 0.8em 2em -1em rgba(30, 30, 60, 0.25);
+        p {
+            font-size: 1.1em;
+            color: var(--bf-app-text);
+        }
+    }
+    .bf-caret {
+        display: inline-block;
+        width: 0.08em;
+        height: 1.1em;
+        margin-left: 0.1em;
+        vertical-align: text-bottom;
+        background: var(--bf-app-accent);
+        animation: bf-blink 1s steps(1) infinite;
+    }
+    .bf-start__foot {
+        display: flex;
+        align-items: center;
+        gap: 0.3em;
+        margin-top: auto;
+        font-family: var(--font-mono);
+        font-size: 0.85em;
+        --bf-icon: 1.2em;
+    }
+    .bf-start__go {
+        margin-left: auto;
+        padding: 0.5em 1.3em;
+        font-family: var(--font-sans);
+        font-size: 1.1em;
+        color: #fff;
+        background: var(--bf-app-accent);
+        border-radius: 0.45em;
+    }
+    .bf-start__db b {
+        display: flex;
+        align-items: center;
+        gap: 0.35em;
+        font-size: 1.05em;
+    }
+    .bf-start__select {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.35em 0.6em;
+        background: #fff;
+        border: 1px solid var(--bf-app-line);
+        border-radius: 0.4em;
+    }
+    .bf-start__warn {
+        display: flex;
+        gap: 0.4em;
+        padding: 0.45em 0.6em;
+        font-size: 0.92em;
+        line-height: 1.35;
+        color: #6b4a12;
+        background: #fdf1d8;
+        border-radius: 0.4em;
+        --bf-icon: 1.15em;
+        .material-symbols-outlined {
+            color: var(--bf-amber);
+        }
+    }
+    .bf-start__label {
+        margin-top: 2.2em;
+        font-size: 0.95em;
+        color: var(--bf-app-text-2);
+        text-align: left;
+    }
+    .bf-start__examples {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1em;
+        margin-top: 0.7em;
+        text-align: left;
+        span {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25em;
+            padding: 0.8em 1em;
+            font-size: 0.88em;
+            color: var(--bf-app-text-2);
+            background: var(--bf-app-panel);
+            border: 1px solid var(--bf-app-line);
+            border-radius: 0.6em;
+        }
+        b {
+            font-size: 1.1em;
+            color: var(--bf-app-text);
+        }
+    }
+
+    /* Panels slide away for the start screen and the browser. */
+    .bf-side,
+    .bf-agent {
+        position: absolute;
+        bottom: 0;
+        background: var(--bf-app-panel);
+        transition: transform 0.7s var(--bf-ease);
+    }
+    .bf-side {
+        top: 2.8em;
+        left: 0;
+        width: 12em;
+        padding: 1em 0.8em;
+        border-right: 1px solid var(--bf-app-line);
+    }
+    .bf-agent {
+        top: 0;
+        right: 0;
+        width: 17em;
+        display: flex;
+        flex-direction: column;
+        padding: 0.9em 1em 1em;
+        overflow: hidden;
+        border-left: 1px solid var(--bf-app-line);
+    }
+    .bf[data-scene="1"] .bf-side,
+    .bf[data-mode="web"] .bf-side {
+        transform: translateX(-100%);
+    }
+    .bf[data-scene="1"] .bf-agent,
+    .bf[data-mode="web"] .bf-agent {
+        transform: translateX(100%);
+    }
+
+    /* Pages, tabs and toolbar exist once the backend is built. */
+    .bf-pages {
+        transition: opacity 0.4s ease;
+    }
+    .bf[data-scene="1"] .bf-pages,
+    .bf[data-scene="2"] .bf-pages {
+        opacity: 0;
+    }
+
+    .bf-side__proj {
+        display: flex;
+        align-items: center;
+        gap: 0.6em;
+        font-size: 1.1em;
+        font-weight: 600;
+    }
+    .bf-side__icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.9em;
+        height: 1.9em;
+        color: #fff;
+        background: var(--bf-app-accent);
+        border-radius: 0.4em;
+        --bf-icon: 1.1em;
+    }
+    .bf-side__label {
+        margin: 1.3em 0 0.5em 0.3em;
+        font-size: 0.85em;
+        color: var(--bf-app-text-2);
+    }
+    .bf-side__page {
+        display: flex;
+        align-items: center;
+        gap: 0.5em;
+        padding: 0.45em 0.6em;
+        font-size: 0.98em;
+        border-radius: 0.4em;
+        --bf-icon: 1.15em;
+    }
+    .bf-side__page--on {
+        background: #e7e7ec;
+    }
+    .bf-side__settings {
+        position: absolute;
+        left: 1em;
+        bottom: 1em;
+        display: flex;
+        align-items: center;
+        gap: 0.4em;
+        font-size: 0.9em;
+        color: var(--bf-app-text-2);
+        --bf-icon: 1.1em;
+    }
+
+    .bf-main {
+        position: absolute;
+        top: 2.8em;
+        left: 12em;
+        right: 17em;
+        bottom: 0;
+    }
+    .bf-tabs {
+        height: 2.6em;
+        padding: 0.5em 0.8em 0;
+        border-bottom: 1px solid var(--bf-app-line);
+    }
+    .bf-tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6em;
+        height: 100%;
+        padding-inline: 0.9em;
+        font-size: 0.98em;
+        background: var(--bf-app-panel);
+        border: 1px solid var(--bf-app-line);
+        border-bottom: 0;
+        border-radius: 0.4em 0.4em 0 0;
+        --bf-icon: 1em;
+    }
+    .bf-tools {
+        display: flex;
+        align-items: center;
+        gap: 0.5em;
+        height: 3.4em;
+        padding-inline: 0.8em;
+    }
+    .bf-tool {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3em;
+        padding: 0.35em 0.7em;
+        font-size: 0.95em;
+        background: #e9e9ee;
+        border-radius: 0.4em;
+        --bf-icon: 1.1em;
+    }
+    .bf-search {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3em;
+        width: 12em;
+        margin-left: auto;
+        padding: 0.35em 0.7em;
+        font-size: 0.95em;
+        color: var(--bf-app-text-2);
+        background: #fff;
+        border: 1px solid var(--bf-app-line);
+        border-radius: 0.4em;
+        --bf-icon: 1.1em;
+    }
+    .bf-status {
+        position: absolute;
+        left: 0.8em;
+        bottom: 0.7em;
+        font-size: 0.85em;
+        color: var(--bf-app-text-2);
+    }
+
+    /* Agent panel: one thread per scene; its lines appear in turn. */
+    .bf-agent__head {
+        display: flex;
+        align-items: center;
+        gap: 0.5em;
+        font-size: 1.05em;
+        font-weight: 600;
+        i {
+            width: 0.6em;
+            height: 0.6em;
+            border-radius: 50%;
+            background: #22c55e;
+        }
+    }
+    /* minmax(0, 1fr): the stack's one column may not grow past the panel
+       to fit a long unwrapped log line; those lines end in an ellipsis. */
+    .bf-agent__log {
+        flex: 1;
+        grid-template-columns: minmax(0, 1fr);
+        align-content: start;
+        min-height: 0;
+    }
+    .bf-thread {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+    .bf-msg--you {
+        align-self: flex-end;
+        max-width: 92%;
+        margin-top: 1em;
+        padding: 0.55em 0.75em;
+        font-size: 0.9em;
+        background: #e9e9ee;
+        border-radius: 0.6em;
+    }
+    .bf-log {
+        margin-top: 0.8em;
+        li {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5em;
+            padding-block: 0.3em;
+            font-size: 0.86em;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+        li span {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        li::after {
+            content: "";
+            flex: none;
+            width: 0.5em;
+            height: 0.5em;
+            border-radius: 50%;
+            background: #22c55e;
+        }
+    }
+    .bf[data-building] .bf-log--be li,
+    .bf[data-built] .bf-log--be li,
+    .bf[data-scene="4"] .bf-log--fe li,
+    .bf[data-scene="7"] .bf-log--de li {
+        opacity: 1;
+        transition-delay: calc(0.3s + var(--i) * 0.3s);
+    }
+    .bf[data-built] .bf-log--be li {
+        transition-delay: 0s;
+    }
+    .bf-agent__say {
+        margin-top: 0.8em;
+        font-size: 0.9em;
+        line-height: 1.45;
+    }
+    .bf-working {
+        display: flex;
+        align-items: center;
+        gap: 0.5em;
+        margin-top: 0.5em;
+        font-size: 0.86em;
+        color: var(--bf-app-text-2);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        &::before {
+            content: "";
+            width: 0.85em;
+            height: 0.85em;
+            border: 0.12em solid var(--bf-app-accent);
+            border-right-color: transparent;
+            border-radius: 50%;
+            animation: bf-spin 0.8s linear infinite;
+        }
+    }
+    .bf[data-scene="4"] .bf-working {
+        opacity: 1;
+        transition-delay: 2.1s;
+    }
+    .bf-prompt {
+        margin-top: 0.8em;
+        padding: 0.65em 0.8em;
+        font-size: 0.9em;
+        color: var(--bf-app-text-2);
+        background: #fff;
+        border: 1px solid var(--bf-app-accent);
+        border-radius: 0.5em;
+    }
+
+    /* Scene 7: the secure card the agent asks the user to fill in. */
+    .bf-secret {
+        margin-top: 0.8em;
+        padding: 0.8em 0.9em;
+        font-size: 0.86em;
+        background: #fffaf0;
+        border: 1px solid #f0b257;
+        border-radius: 0.7em;
+        opacity: 0;
+        transform: translateY(0.8em);
+        transition:
+            opacity 0.35s ease,
+            transform 0.35s var(--bf-ease);
+    }
+    .bf[data-scene="7"] .bf-secret {
+        opacity: 1;
+        transform: none;
+        transition-delay: 1.4s;
+    }
+    .bf-secret__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 1.08em;
+        font-weight: 700;
+        em {
+            padding: 0.05em 0.45em;
+            font-size: 0.8em;
+            font-style: normal;
+            color: #fff;
+            background: #22c55e;
+            border-radius: 0.3em;
+        }
+    }
+    .bf-secret__what {
+        margin-top: 0.5em;
+        font-weight: 600;
+    }
+    .bf-secret__why {
+        margin-top: 0.3em;
+        line-height: 1.4;
+        color: var(--bf-app-text-2);
+    }
+    .bf-secret__key {
+        margin-top: 0.6em;
+        font-family: var(--font-mono);
+        font-size: 0.88em;
+    }
+    .bf-secret__field {
+        margin-top: 0.3em;
+        padding: 0.4em 0.6em;
+        font-family: var(--font-mono);
+        font-size: 0.9em;
+        color: var(--bf-app-text-2);
+        background: #fff;
+        border: 1px solid var(--bf-app-line);
+        border-radius: 0.4em;
+    }
+    .bf-secret__btns {
+        display: flex;
+        gap: 0.5em;
+        margin-top: 0.6em;
+        span {
+            padding: 0.3em 1em;
+            border: 1px solid var(--bf-app-line);
+            border-radius: 0.4em;
+        }
+        span:first-child {
+            color: #fff;
+            background: var(--bf-app-accent);
+            border-color: var(--bf-app-accent);
+        }
+    }
+
+    /* Scene 2: build checklist over the empty admin. */
+    .bf-check {
+        position: absolute;
+        z-index: 3;
+        top: 6.2em;
+        left: calc(12em + (35em - 26em) / 2);
+        width: 26em;
+        padding: 1.4em 1.6em 1.2em;
+        background: #fff;
+        border: 1px solid var(--bf-app-line);
+        border-radius: 0.9em;
+        box-shadow: 0 1em 2.5em -1em rgba(30, 30, 60, 0.25);
+
+        li {
+            display: flex;
+            align-items: center;
+            gap: 0.7em;
+            padding-block: 0.38em;
+            color: var(--bf-app-text-2);
+            transition: color 0.2s ease;
+        }
+        li::before {
+            content: "";
+            flex: none;
+            width: 1em;
+            height: 1em;
+            border: 0.12em solid #b9bac6;
+            border-radius: 50%;
+        }
+        li.is-now,
+        li.is-done {
+            color: var(--bf-app-text);
+        }
+        li.is-now::before {
+            border-color: var(--bf-app-accent) transparent var(--bf-app-accent) transparent;
+            animation: bf-spin 0.7s linear infinite;
+        }
+        li.is-done::before {
+            background: #22c55e
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+                center / 100% no-repeat;
+            border-color: #22c55e;
+        }
+    }
+    .bf-check__title {
+        margin-bottom: 0.6em;
+        font-size: 1.2em;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    /* ----- Scene 5: the frontend being built ----- */
+
+    .bf-ph {
+        position: absolute;
+        inset: 0;
+        padding-top: 3em;
+        color: var(--bf-app-text);
+        background: #f3f2ef;
+    }
+    .bf-ph__card {
+        width: 32em;
+        margin-inline: auto;
+        padding: 1.8em 2em;
+        font-size: 0.95em;
+        background: #fbfbfa;
+        border-radius: 1em;
+        box-shadow: 0 1em 2.5em -1.2em rgba(40, 30, 20, 0.25);
+        ul {
+            margin-top: 0.3em;
+        }
+        li {
+            padding-block: 0.5em;
+            border-top: 1px solid #ebe9e4;
+        }
+    }
+    .bf-ph__title {
+        font-size: 1.9em;
+        font-weight: 800;
+    }
+    .bf-ph__note {
+        position: relative;
+        margin-top: 0.7em;
+        padding-left: 1.3em;
+        line-height: 1.45;
+        &::before {
+            content: "";
+            position: absolute;
+            top: 0.45em;
+            left: 0;
+            width: 0.6em;
+            height: 0.6em;
+            border-radius: 50%;
+            background: var(--bf-app-accent);
+            animation: bf-pulse 1.2s ease-in-out infinite;
+        }
+    }
+    .bf-ph__tip {
+        margin-top: 1em;
+        padding: 0.8em 1em;
+        font-size: 0.9em;
+        line-height: 1.5;
+        background: #f1f0ec;
+        border-radius: 0.6em;
+        u {
+            color: var(--bf-app-accent);
+            text-decoration: none;
+        }
+    }
+    .bf-ph__label {
+        margin-top: 1.1em;
+        font-size: 0.85em;
+        font-weight: 600;
+        color: var(--bf-app-text-2);
+    }
+    .bf-ph__links {
+        margin-top: 1.4em;
+        font-family: var(--font-mono);
+        font-size: 0.85em;
+        color: var(--bf-app-accent);
+        text-align: center;
+    }
+
+    /* ----- Scenes 6 and 8: the React frontend ----- */
+
+    .bf-web {
+        position: absolute;
+        inset: 0;
+        color: #fff;
+    }
+    .bf-web__kicker {
+        position: absolute;
+        top: 1.9em;
+        left: 2.1em;
+        font-size: 0.85em;
+        font-weight: 600;
+        letter-spacing: 0.2em;
+        color: rgba(255, 255, 255, 0.6);
+        text-transform: uppercase;
+    }
+    .bf-web__title {
+        position: absolute;
+        top: 0.95em;
+        left: 0.47em;
+        font-size: 3.4em;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.03em;
+        background: linear-gradient(90deg, #a5f3fc, #c4b5fd 45%, #f5d0fe);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+    .bf-web__live {
+        position: absolute;
+        top: 5.2em;
+        right: 1.8em;
+        display: flex;
+        align-items: center;
+        gap: 0.45em;
+        font-size: 0.95em;
+        color: rgba(255, 255, 255, 0.85);
+        &::before {
+            content: "";
+            width: 0.6em;
+            height: 0.6em;
+            border-radius: 50%;
+            background: var(--bf-customer);
+            animation: bf-pulse 1.6s ease-in-out infinite;
+        }
+    }
+    .bf-stats {
+        position: absolute;
+        top: 8.3em;
+        left: 1.6em;
+        right: 1.6em;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 1em;
+    }
+    .bf-stat {
+        display: flex;
+        flex-direction: column;
+        gap: 0.2em;
+        padding: 0.75em 1em;
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.13);
+        border-radius: 0.9em;
+
+        span {
+            display: flex;
+            align-items: center;
+            gap: 0.45em;
+            font-size: 0.85em;
+            color: rgba(255, 255, 255, 0.75);
+        }
+        span::before {
+            content: "";
+            width: 0.55em;
+            height: 0.55em;
+            border-radius: 50%;
+            background: var(--bf-s, var(--bf-all));
+        }
+        b {
+            font-size: 1.9em;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+    }
+    .bf-stat--on {
+        border-color: rgba(165, 180, 252, 0.7);
+        background: rgba(99, 102, 241, 0.2);
+    }
+    [data-s="lead"] {
+        --bf-s: var(--bf-lead);
+    }
+    [data-s="customer"] {
+        --bf-s: var(--bf-customer);
+    }
+    [data-s="partner"] {
+        --bf-s: var(--bf-partner);
+    }
+    [data-s="inactive"] {
+        --bf-s: var(--bf-inactive);
+    }
+
+    /* ----- Board: grid rows in the app, contact cards in the frontend ----- */
+
+    .bf-board {
+        position: absolute;
+        top: 9em;
+        left: 12.8em;
+        right: 17.8em;
+        bottom: 2.4em;
+        transition:
+            top 0.75s var(--bf-ease),
+            left 0.75s var(--bf-ease),
+            right 0.75s var(--bf-ease),
+            bottom 0.75s var(--bf-ease);
+    }
+    .bf[data-mode="web"] .bf-board {
+        top: 14em;
+        left: 1.6em;
+        right: 1.6em;
+        bottom: 1.4em;
+    }
+
+    .bf-gridhead,
+    .bf-item__row {
+        display: grid;
+        grid-template-columns: 1.2fr 1.3fr 1.15fr 5.4em;
+        gap: 0.6em;
+        align-items: center;
+        padding-inline: 0.5em;
+        font-family: var(--font-mono);
+        > * {
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+    }
+    .bf-gridhead {
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: 2.2em;
+        background: #ececf0;
+        border: 1px solid var(--bf-app-line);
+        border-radius: 0.3em 0.3em 0 0;
+        span {
+            font-size: 0.85em;
+            color: var(--bf-app-text-2);
+        }
+    }
+
+    .bf-item {
+        position: absolute;
+        top: calc(2.2em + var(--r) * 2.55em);
+        left: 0;
+        width: 100%;
+        height: 2.55em;
+        color: var(--bf-app-text);
+        background: transparent;
+        border: 1px solid transparent;
+        border-bottom-color: var(--bf-app-line);
+        border-radius: 0;
+        transition:
+            top 0.75s var(--bf-ease) calc(var(--r) * 35ms),
+            left 0.75s var(--bf-ease) calc(var(--r) * 35ms),
+            width 0.75s var(--bf-ease) calc(var(--r) * 35ms),
+            height 0.75s var(--bf-ease) calc(var(--r) * 35ms),
+            color 0.5s ease,
+            background-color 0.5s ease,
+            border-color 0.5s ease,
+            border-radius 0.5s ease,
+            box-shadow 0.5s ease,
+            opacity 0.35s ease calc(var(--r) * 70ms),
+            translate 0.35s ease calc(var(--r) * 70ms);
+    }
+    .bf[data-mode="web"] .bf-item {
+        top: calc(var(--rw) * 11.1em);
+        left: calc(var(--c) * ((100% - 3em) / 4 + 1em));
+        width: calc((100% - 3em) / 4);
+        height: 10.3em;
+        color: #fff;
+        background: rgba(255, 255, 255, 0.07);
+        border-color: rgba(255, 255, 255, 0.14);
+        border-radius: 1em;
+        box-shadow: 0 0.8em 2em -1em rgba(0, 0, 0, 0.5);
+    }
+    /* No contacts yet (start, checklist) or the frontend still building:
+       fade out fast, so a move behind the fade isn't seen. */
+    .bf[data-items="none"] .bf-item {
+        opacity: 0;
+        translate: 0 0.6em;
+        transition-delay: 0s;
+        transition-duration: 0.25s;
+    }
+    /* The selected row in the admin. */
+    .bf[data-items="rows"] .bf-item--live {
+        background: #e3e6fb;
+    }
+    .bf[data-scene="8"][data-live] .bf-item--live {
+        border-color: color-mix(in srgb, var(--bf-customer) 75%, transparent);
+        box-shadow: 0 0 0 0.15em color-mix(in srgb, var(--bf-customer) 25%, transparent);
+    }
+
+    .bf-item__row,
+    .bf-item__card {
+        position: absolute;
+        inset: 0;
+        transition: opacity 0.3s ease;
+    }
+    .bf-item__row {
+        font-size: 0.9em;
+    }
+    .bf-item__row .bf-t {
+        font-weight: 500;
+    }
+    .bf-item__card {
+        display: flex;
+        flex-direction: column;
+        padding: 1em 1.1em;
+        opacity: 0;
+    }
+    .bf[data-mode="web"] .bf-item__row {
+        opacity: 0;
+    }
+    .bf[data-mode="web"] .bf-item__card {
+        opacity: 1;
+        transition-delay: 0.4s;
+    }
+
+    .bf-ava {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.8em;
+        height: 2.8em;
+        font-size: 1.05em;
+        font-weight: 700;
+        color: #fff;
+        background: linear-gradient(135deg, hsl(var(--h) 85% 62%), hsl(calc(var(--h) + 35) 80% 48%));
+        border-radius: 0.75em;
+    }
+    .bf-badges,
+    .bf-item__card > .bf-badge {
+        position: absolute;
+        top: 1.1em;
+        right: 1em;
+    }
+    .bf-badge {
+        justify-self: end;
+        padding: 0.2em 0.75em;
+        font-size: 0.78em;
+        font-weight: 600;
+        color: var(--bf-s);
+        background: color-mix(in srgb, var(--bf-s) 16%, transparent);
+        border: 1px solid color-mix(in srgb, var(--bf-s) 45%, transparent);
+        border-radius: 99em;
+    }
+    .bf-cname {
+        margin-top: 0.75em;
+        overflow: hidden;
+        font-size: 1.15em;
+        font-weight: 700;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+    .bf-cjob,
+    .bf-cmail {
+        overflow: hidden;
+        font-size: 0.88em;
+        color: rgba(255, 255, 255, 0.68);
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+    .bf-cmail {
+        display: flex;
+        align-items: center;
+        gap: 0.35em;
+        margin-top: auto;
+        --bf-icon: 1em;
+    }
+
+    /* ----- Scene 8: deploy card ----- */
+
+    .bf-deploy {
+        position: absolute;
+        right: 1.6em;
+        bottom: 1.4em;
+        width: 21em;
+        padding: 1em 1.2em 0.9em;
+        color: #fff;
+        background: rgba(13, 12, 24, 0.92);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 1em;
+        box-shadow: 0 1.2em 3em -1em rgba(0, 0, 0, 0.8);
+        transform: translateY(1.5em);
+
+        li {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 0.5em;
+            padding: 0.32em 0 0.32em 1.7em;
+            font-size: 0.92em;
+            color: rgba(255, 255, 255, 0.5);
+            transition: color 0.3s ease;
+        }
+        /* Ring while pending; a green check fades in over it. */
+        li::before,
+        li::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            width: 1.05em;
+            height: 1.05em;
+            border-radius: 50%;
+        }
+        li::before {
+            border: 0.12em solid rgba(255, 255, 255, 0.3);
+        }
+        li::after {
+            background: var(--bf-customer)
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%230b0b10' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+                center / 100% no-repeat;
+            opacity: 0;
+            transform: scale(0.5);
+            transition:
+                opacity 0.25s ease,
+                transform 0.25s ease;
+        }
+    }
+    .bf[data-scene="8"] .bf-deploy {
+        transform: none;
+
+        li {
+            color: #fff;
+            transition-delay: calc(0.6s + var(--i) * 0.45s);
+        }
+        li::after {
+            opacity: 1;
+            transform: none;
+            transition-delay: calc(0.6s + var(--i) * 0.45s);
+        }
+    }
+    .bf-deploy__title {
+        display: flex;
+        align-items: center;
+        gap: 0.45em;
+        margin-bottom: 0.5em;
+        font-size: 1.05em;
+        font-weight: 700;
+        --bf-icon: 1.3em;
+        .material-symbols-outlined {
+            color: var(--bf-customer);
+        }
+    }
+    .bf-deploy__secret {
+        code {
+            font-size: 0.85em;
+            color: #c4b5fd;
+        }
+        span {
+            letter-spacing: 0.05em;
+        }
+        em {
+            margin-left: auto;
+            padding: 0 0.5em;
+            font-size: 0.8em;
+            font-style: normal;
+            font-weight: 600;
+            color: #0b0b10;
+            background: var(--bf-customer);
+            border-radius: 0.3em;
+        }
+    }
+}
+
+/* Google's Material Symbols stylesheet is unlayered, so it beats any icon
+   size set inside @layer; this unlayered rule takes the size from --bf-icon. */
+.bf .material-symbols-outlined {
+    font-size: var(--bf-icon, 1.25em);
+}
+
+@keyframes bf-rail-done {
+    from {
+        color: var(--color-accent-300);
+        background-color: transparent;
+        border-color: var(--color-accent-400);
+    }
+    to {
+        color: transparent;
+        background: var(--color-accent-500)
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.5l2.3 2.3L11.5 6' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+            center / 100% no-repeat;
+        border-color: var(--color-accent-500);
+    }
+}
+@keyframes bf-pulse {
+    50% {
+        opacity: 0.35;
+    }
+}
+
+@keyframes bf-spin {
+    to {
+        rotate: 1turn;
+    }
+}
+
+@keyframes bf-blink {
+    50% {
+        opacity: 0;
     }
 }
