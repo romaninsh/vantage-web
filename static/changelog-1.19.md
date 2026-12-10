@@ -25,3 +25,8 @@ ImageMagick doesn't have to be installed on your Mac.
   last delivery shows in the workflow's feed as `dropped`, with the last error.
 - `references:` takes `kind: contains_one` and `kind: contains_many` with a `column:`, the records
   a `json` column holds, so a filter can say `t.ref("tags").where("name", "urgent").exists()`.
+
+## 1.19.2
+
+- The new-app screen opens with an example prompt typed in and selected, so Start builds it and
+  typing replaces it.
