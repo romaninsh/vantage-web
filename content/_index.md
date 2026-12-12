@@ -8,6 +8,48 @@ hero_headline = "AI-first low-code App Builder"
 hero_subhead = "Vantage builds custom, real-time, data-heavy apps — forms, grids, wizards, dialogs, dashboards — for your existing databases, APIs and infrastructure. Enterprise-ready. Runs on your hardware."
 hero_caption = "**Free for personal use and SMEs.** Built on [Vantage Framework](https://github.com/romaninsh/vantage) (MIT). Windows/Web coming soon. [Contact us](/solutions/enterprise/) for custom enterprise builds."
 
+# ---- From your laptop to your cloud (3-step animated section) ----
+[extra.build_flow]
+kicker = "From your laptop to your cloud"
+heading = "Build it on your Mac. Ship it to your cloud."
+body = "One app, three stages. Your own AI agent does the typing, and every stage is plain files in your git repository."
+# Captions under the animated window, one per scene. Each step below says how
+# many scenes it spans (`scenes`), in order: 3 + 3 + 2 = these 8.
+scenes = [
+  "Say what your app should take care of",
+  "Your agent builds the backend admin first",
+  "Check every record in the admin it built",
+  "Ask the agent for a frontend",
+  "Your browser shows it being built",
+  "Your frontend, live from Vantage",
+  "Secrets go into Vantage, never the chat",
+  "Live in your own cloud",
+]
+
+[[extra.build_flow.steps]]
+icon = "laptop_mac"
+label = "Local build"
+scenes = 3
+title = "Build the backend on your Mac"
+body = "Tell Vantage what the app should take care of, the way you'd tell a colleague. Or drop in old spreadsheets and SQL files, or connect your existing database. Your agent builds the backend admin first: structure, sample data, admin pages, rules, access and tests."
+points = ["Start from a prompt, a spreadsheet or your database", "Admin pages to check every record", "Rules, access and tests built in"]
+
+[[extra.build_flow.steps]]
+icon = "web"
+label = "Frontend build"
+scenes = 3
+title = "Build the frontend your users see"
+body = "Ask for a frontend and the same agent builds one in React, Vite and TypeScript, wired to your backend over REST or WebSocket. It opens in your browser with live data. Any design and any framework will do."
+points = ["React, Vite and TypeScript by default", "Live data over REST or WebSocket", "Match your brand, add SSO or analytics"]
+
+[[extra.build_flow.steps]]
+icon = "cloud_upload"
+label = "Cloud deploy"
+scenes = 2
+title = "Deploy to your own cloud"
+body = "Ready to share it? The agent walks you through the rest: a hosted database for the cloud copy, secrets typed into a secure card in Vantage rather than the chat, and a deploy to your own cloud account. Our examples run on Google Cloud Run."
+points = ["Hosted Postgres for the cloud copy", "Secrets stay out of the chat and out of git", "Standard container, any cloud"]
+
 # ---- Feature tour ----
 [extra.features_intro]
 heading = "Don't bootstrap that team yet, build the app yourself in minutes"

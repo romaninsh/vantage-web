@@ -105,6 +105,267 @@
     <a id="heroCap" class="hero-cap" href="{{ get_url(path='examples/launch-control/') }}" data-track="example_open">Explore the Launch Control example →</a>
 </section>
 
+<!-- From your laptop to your cloud: three steps beside one sticky mock window
+     that morphs between them. Copy lives in content/_index.md
+     [extra.build_flow]; the sample contacts in data/build-flow-contacts.yaml;
+     styles under "Build flow" in css/main.css; the scene switching in
+     static/js/build-flow.js, which sets data-scene (and friends) on .bf. -->
+{% set bflow = section.extra.build_flow %}
+{% set people = load_data(path="data/build-flow-contacts.yaml", format="yaml") %}
+{% set status_label = {"lead": "Lead", "customer": "Customer", "partner": "Partner", "inactive": "Inactive"} %}
+<section id="laptop-to-cloud" class="relative border-t border-line py-16 md:py-24">
+    <div class="mx-auto max-w-2xl px-4 text-center sm:px-6">
+        <p class="kicker mb-4">{{ bflow.kicker }}</p>
+        <h2 class="text-h2">{{ bflow.heading }}</h2>
+        <p class="mt-4 text-text-2">{{ bflow.body }}</p>
+    </div>
+
+    <div class="bf mx-auto mt-14 grid max-w-6xl gap-x-12 px-4 sm:px-6 md:mt-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]" data-scene="1" data-step="1" data-mode="app" data-items="none">
+        <!-- Sticky visual: first on mobile (pinned under the header while the
+             steps scroll beneath it), right-hand column on desktop. -->
+        <div class="bf-stick lg:order-last">
+            <!-- Progress rail: finished, current and upcoming steps (styled
+                 from data-step); buttons scroll to their step. -->
+            <ol class="bf-rail">
+                {% for step in bflow.steps %}
+                <li><button type="button" class="bf-rail__btn" data-goto="{{ loop.index }}" aria-label="Step {{ loop.index }}: {{ step.title }}">
+                    <span class="bf-rail__mark">{{ loop.index }}</span><span class="bf-rail__label">{{ step.label }}</span>
+                </button></li>
+                {% endfor %}
+            </ol>
+            <div class="bf-frame" aria-hidden="true">
+                <div class="bf-win">
+                    <div class="bf-bar">
+                        <span class="bf-lights"><i></i><i></i><i></i></span>
+                        <span class="bf-stack bf-bar__mid">
+                            <span class="bf-title bf-in-1">Vantage</span>
+                            <span class="bf-title bf-in-2 bf-in-3 bf-in-4 bf-in-7">demo — Vantage</span>
+                            <span class="bf-url bf-in-5 bf-in-6"><span class="material-symbols-outlined">info</span>127.0.0.1:49524</span>
+                            <span class="bf-url bf-in-8"><span class="material-symbols-outlined bf-url__lock">lock</span>contacts.acme.com</span>
+                        </span>
+                    </div>
+
+                    <div class="bf-body">
+                        <div class="bf-bg bf-bg--app bf-in-1 bf-in-2 bf-in-3 bf-in-4 bf-in-5 bf-in-7"></div>
+                        <div class="bf-bg bf-bg--web bf-in-6 bf-in-8"></div>
+
+                        <!-- ===== The Vantage desktop app (scenes 1–4, 7) ===== -->
+                        <div class="bf-app">
+                            <div class="bf-appbar"><b>Vantage</b><span class="bf-appbar__proj">&nbsp;· demo</span><span class="bf-appbar__end"><span class="bf-appbar__ui"><span class="material-symbols-outlined">web</span>User UI</span><span class="material-symbols-outlined">speed</span><span class="material-symbols-outlined">smart_toy</span><span class="material-symbols-outlined bf-appbar__on">chat_bubble</span></span></div>
+
+                            <!-- Scene 1: the start screen -->
+                            <div class="bf-start bf-in-1">
+                                <p class="bf-start__h">What should your new app take care of?</p>
+                                <p class="bf-start__sub">Say it the way you'd tell a colleague.</p>
+                                <div class="bf-start__row">
+                                    <div class="bf-start__card bf-start__drop">
+                                        <span class="material-symbols-outlined">upload</span>
+                                        <b>Drop your old spreadsheets or SQL files here</b>
+                                        <span>CSV, XLSX, .sql, .sqlite</span>
+                                        <span class="bf-start__link">or click to browse</span>
+                                    </div>
+                                    <span class="bf-start__or">OR</span>
+                                    <div class="bf-start__card bf-start__prompt">
+                                        <p><span class="bf-type" data-text="Create a contact app for our sales team"></span><i class="bf-caret"></i></p>
+                                        <div class="bf-start__foot"><span class="material-symbols-outlined">folder</span>~/Work/<b>demo</b><span class="bf-start__go">Start</span></div>
+                                    </div>
+                                    <span class="bf-start__or">OR</span>
+                                    <div class="bf-start__card bf-start__db">
+                                        <b><span class="material-symbols-outlined">database</span>Connect my existing database</b>
+                                        <span>Vantage builds your app around your database</span>
+                                        <span class="bf-start__select">Database type<span class="material-symbols-outlined">expand_more</span></span>
+                                        <span class="bf-start__warn"><span class="material-symbols-outlined">warning</span>Use a test or demo copy, never your live production database.</span>
+                                    </div>
+                                </div>
+                                <p class="bf-start__label">Or look around a finished app</p>
+                                <div class="bf-start__examples">
+                                    <span><b>Launch Control</b>A live mission-control console</span>
+                                    <span><b>Periscope</b>A control room for Kubernetes</span>
+                                    <span><b>Breg bakery franchise</b>A live back-office on SurrealDB</span>
+                                </div>
+                            </div>
+
+                            <div class="bf-side">
+                                <p class="bf-side__proj"><span class="bf-side__icon"><span class="material-symbols-outlined">inventory_2</span></span>demo</p>
+                                <p class="bf-side__label">Pages</p>
+                                <p class="bf-side__page bf-side__page--on bf-pages"><span class="material-symbols-outlined">person</span>Contacts</p>
+                                <p class="bf-side__page bf-pages"><span class="material-symbols-outlined">apartment</span>Companies</p>
+                                <p class="bf-side__settings"><span class="material-symbols-outlined">settings</span>Project Settings</p>
+                            </div>
+                            <div class="bf-main">
+                                <div class="bf-tabs bf-pages"><span class="bf-tab">Contacts <span class="material-symbols-outlined">close</span></span></div>
+                                <div class="bf-tools bf-pages">
+                                    <span class="bf-tool"><span class="material-symbols-outlined">add</span>Add</span>
+                                    <span class="bf-tool"><span class="material-symbols-outlined">delete</span>Delete</span>
+                                    <span class="bf-search"><span class="material-symbols-outlined">search</span>Search</span>
+                                </div>
+                                <p class="bf-status bf-pages">Showing 1–{{ people.contacts | length }} of {{ people.contacts | length }}</p>
+                            </div>
+
+                            <div class="bf-agent">
+                                <p class="bf-agent__head"><i></i>Claude Agent</p>
+                                <div class="bf-stack bf-agent__log">
+                                    <!-- Backend build (scenes 2–3) -->
+                                    <div class="bf-thread bf-in-2 bf-in-3">
+                                        <p class="bf-msg--you">Create a contact app for our sales team</p>
+                                        <ul class="bf-log bf-log--be">
+                                            {% for line in ["Load skill: vantage-app-builder", "Load skill: vantage-persistence-sqlite", "Write tests/schema.sql", "Write tests/seed.sql", "Write table/contact.yaml", "Write page/contacts.yaml", "Run tests"] %}
+                                            <li style="--i:{{ loop.index0 }}"><span>{{ line }}</span></li>
+                                            {% endfor %}
+                                        </ul>
+                                        <p class="bf-agent__say bf-in-3">Built contacts and companies with sample data, admin pages and tests. Try adding a contact live.</p>
+                                    </div>
+                                    <!-- Frontend build (scene 4) -->
+                                    <div class="bf-thread bf-in-4">
+                                        <p class="bf-msg--you">Now make a dazzling frontend</p>
+                                        <ul class="bf-log bf-log--fe">
+                                            {% for line in ["Load skill: vantage-api", "Load skill: vantage-web", "Write api/contacts.yaml", "Checking web dev servers", "Write web/contacts/package.json", "Write web/contacts/src/App.tsx"] %}
+                                            <li style="--i:{{ loop.index0 }}"><span>{{ line }}</span></li>
+                                            {% endfor %}
+                                        </ul>
+                                        <p class="bf-working">Working…</p>
+                                    </div>
+                                    <!-- Deploy (scene 7) -->
+                                    <div class="bf-thread bf-in-7">
+                                        <p class="bf-msg--you">Deploy it to Google Cloud Run</p>
+                                        <ul class="bf-log bf-log--de">
+                                            {% for line in ["Write tests/pg-schema.sql", "Write tests/pg-seed.sql", "Vantage: list secrets", "Vantage: request from user"] %}
+                                            <li style="--i:{{ loop.index0 }}"><span>{{ line }}</span></li>
+                                            {% endfor %}
+                                        </ul>
+                                        <div class="bf-secret">
+                                            <p class="bf-secret__head">Vantage requires a sensitive value<em>.env</em></p>
+                                            <p class="bf-secret__what">Connect the hosted Postgres</p>
+                                            <p class="bf-secret__why">The cloud copy can't read the database file on your Mac; it needs a hosted database.</p>
+                                            <p class="bf-secret__key">SECRET_DATABASE_URL</p>
+                                            <p class="bf-secret__field">postgresql://••••••••••••</p>
+                                            <p class="bf-secret__btns"><span>Test</span><span>Save</span></p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <p class="bf-prompt">Ask the agent…</p>
+                            </div>
+
+                            <!-- Scene 2: build checklist over the empty admin
+                                 (build-flow.js ticks the items). -->
+                            <div class="bf-check bf-in-2">
+                                <p class="bf-check__title">Starting with your backend admin first</p>
+                                <ul>
+                                    {% for item in ["Structure", "Sample data", "Admin pages", "Quality checks", "Rules and actions", "People and access", "Tests"] %}
+                                    <li>{{ item }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- ===== Scene 5: the frontend being built ===== -->
+                        <div class="bf-ph bf-in-5">
+                            <div class="bf-ph__card">
+                                <p class="bf-ph__title">Contacts</p>
+                                <p class="bf-ph__note">Your frontend is being built. This page switches to it by itself when the first build is ready.</p>
+                                <p class="bf-ph__tip"><b>Pro tip:</b> We build your frontend in <u>React</u> + <u>Vite</u> + <u>TypeScript</u>. However, you can use any design and any framework! <u>REST API</u> or <u>WebSocket</u> for the secured backend.</p>
+                                <p class="bf-ph__label">Things to ask Claude</p>
+                                <ul>
+                                    <li>Make my site mobile-ready</li>
+                                    <li>Match my brand: here's my logo and colours</li>
+                                    <li>Walk me through setting up SSO</li>
+                                    <li>Integrate PostHog for user analytics</li>
+                                </ul>
+                            </div>
+                            <p class="bf-ph__links">/v1/schema · /v1/health · /v1/ready</p>
+                        </div>
+
+                        <!-- ===== Scenes 6 and 8: the React frontend ===== -->
+                        <div class="bf-web bf-in-6 bf-in-8">
+                            <p class="bf-web__kicker">Relationship hub</p>
+                            <p class="bf-web__title">Contacts</p>
+                            <p class="bf-web__live">Live from Vantage</p>
+                            <div class="bf-stats">
+                                <div class="bf-stat bf-stat--on"><span data-s="all">Everyone</span><b>8</b></div>
+                                <div class="bf-stat"><span data-s="lead">Leads</span><b class="bf-stack"><i class="bf-was">3</i><i class="bf-now">2</i></b></div>
+                                <div class="bf-stat"><span data-s="customer">Customers</span><b class="bf-stack"><i class="bf-was">3</i><i class="bf-now">4</i></b></div>
+                                <div class="bf-stat"><span data-s="partner">Partners</span><b>1</b></div>
+                                <div class="bf-stat"><span data-s="inactive">Inactive</span><b>1</b></div>
+                            </div>
+                        </div>
+
+                        <!-- Rows of the admin grid in the app, contact cards in the frontend. -->
+                        <div class="bf-board">
+                            <div class="bf-gridhead bf-in-3 bf-in-4 bf-in-7"><span>Name</span><span>Job title</span><span>Company</span><span>Status</span></div>
+                            {% for p in people.contacts %}
+                            <div class="bf-item{% if p.live %} bf-item--live{% endif %}" style="--r:{{ loop.index0 }};--c:{{ loop.index0 % 4 }};--rw:{{ (loop.index0 / 4) | round(method='floor') }}">
+                                <div class="bf-item__row">
+                                    <span class="bf-t">{{ p.name }}</span>
+                                    <span>{{ p.job }}</span>
+                                    <span>{{ p.company }}</span>
+                                    <span>{{ p.status }}</span>
+                                </div>
+                                <div class="bf-item__card">
+                                    <span class="bf-ava" style="--h:{{ p.hue }}">{{ p.initials }}</span>
+                                    {% if p.live %}
+                                    <span class="bf-stack bf-badges"><span class="bf-badge bf-was" data-s="lead">Lead</span><span class="bf-badge bf-now" data-s="customer">Customer</span></span>
+                                    {% else %}
+                                    <span class="bf-badge" data-s="{{ p.status }}">{{ status_label[p.status] }}</span>
+                                    {% endif %}
+                                    <span class="bf-cname">{{ p.name }}</span>
+                                    <span class="bf-cjob">{{ p.job }} · {{ p.company }}</span>
+                                    <span class="bf-cmail"><span class="material-symbols-outlined">mail</span>{{ p.email }}</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Scene 8: deploy card; items tick in turn. -->
+                        <div class="bf-deploy bf-in-8">
+                            <p class="bf-deploy__title"><span class="material-symbols-outlined">cloud_done</span>Deployed to your cloud</p>
+                            <ul>
+                                <li style="--i:0">Hosted Postgres connected</li>
+                                <li style="--i:1" class="bf-deploy__secret"><code>SECRET_DATABASE_URL</code><span>••••••</span><em>.env</em></li>
+                                <li style="--i:2">vantage-server container built</li>
+                                <li style="--i:3">Live on Google Cloud Run</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- What the current scene shows. -->
+            <p class="bf-caption bf-stack">
+                {% for cap in bflow.scenes %}
+                <span class="bf-in-{{ loop.index }}">{{ cap }}</span>
+                {% endfor %}
+            </p>
+        </div>
+
+        <!-- Left column. The step texts sit stacked in one pinned block and
+             crossfade from data-step, so two steps never overlap mid-scroll.
+             Behind them, one empty spacer per step sets how long its scenes
+             play (build-flow.js reads the spacers). -->
+        <div class="bf-left">
+            <ol class="bf-copy">
+                {% for step in bflow.steps %}
+                <li class="bf-step__body" data-step="{{ loop.index }}">
+                    <p class="bf-step__num"><span>{{ loop.index }}</span>{{ step.label }}</p>
+                    <h3 class="text-h3 mt-3">{{ step.title }}</h3>
+                    <p class="mt-3 leading-relaxed text-text-2">{{ step.body }}</p>
+                    <ul class="mt-5 space-y-2 text-[0.92rem] text-text-2">
+                        {% for point in step.points %}
+                        <li class="flex gap-2"><span class="material-symbols-outlined !text-[1.1rem] text-ok">check</span>{{ point }}</li>
+                        {% endfor %}
+                    </ul>
+                </li>
+                {% endfor %}
+            </ol>
+            <div class="bf-steps" aria-hidden="true">
+                {% for step in bflow.steps %}
+                <div class="bf-step" data-step="{{ loop.index }}" data-scenes="{{ step.scenes }}" style="--n:{{ step.scenes }}"></div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+<script src="{{ get_url(path='js/build-flow.js') }}" defer></script>
+
 <!-- Feature tour -->
 <section class="pt-16 md:pt-24">
     <div class="mx-auto max-w-2xl px-4 text-center sm:px-6">
