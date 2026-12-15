@@ -19,3 +19,16 @@ action sends it round again. The desktop and vantage-server 1.20 run all of this
 - `dead_letter: { table, mark, fields }` on a workflow, and `redrive` on its table.
 - `columns: { tokens_in, tokens_out, cost }` on a workflow adds up what each record's runs used.
 - A provider file is read when the project opens; reopen the project after changing one.
+
+## 1.20.1
+
+- `type: object-store` datasources: an S3, Google Cloud Storage or MinIO bucket, with a table per
+  key prefix under `tables:`. Grids list its objects, and actions upload by link, `move`, `head`,
+  `put_file` and `save_to_file`. The keys come from the profile's secrets.
+- Project → Reveal Files Folder opens the folder `put_file` reads relative paths from.
+- The datasource dialog shows an object store as "Object store" and doesn't save one; edit its YAML.
+
+## 1.20.2
+
+- The agent opens a pull request before a branch passes about 50 changed files, and writes its
+  description for the person who asked: their own requests, what was built, the checks and pictures.
