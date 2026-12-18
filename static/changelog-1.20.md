@@ -103,3 +103,53 @@ action sends it round again. The desktop and vantage-server 1.20 run all of this
   it was dropped and the agent was told nobody had answered.
 - Submit and Next on that card wait until something is picked or typed; "Skip all" still skips. Esc
   in a box with text in it leaves the box first, and skips on the second press.
+
+## 1.20.12
+
+- The agent finds out who will use your app before it builds anything. People you trust with all the
+  data work in Vantage itself, where lists and forms are ready from the start. Customers, and staff
+  who may see only their own records, get pages in a browser with a sign-in.
+- A new app starts with its database, on your computer. Then the agent builds the dashboard or the web
+  pages first, depending on who the app is for. A shared database comes up when you want to share it.
+- In a copy of an existing app, each group of people is settled the same way, so the parts only you
+  set up no longer get web pages of their own.
+- Ask to put the app online, and the agent first explains what can go online and asks who should
+  reach it.
+
+## 1.20.13
+
+- A relation joined on several columns (`keys:`) works in dotted columns, roll-ups and counts on
+  SQLite, Postgres and MySQL, and its binder tab opens the row that matches every key.
+- `manager.name` on an employee, a dotted column back to the same table, shows the manager's name.
+- `foreign_key:` on a column's has_one names the target's column (`country.code`). A column joined
+  that way, or by `keys:`, is a plain input in forms, not a dropdown, and on SurrealDB it is saved
+  as plain text, not as a record link.
+- A binder tab for a column reference with no `foreign_key:` or `keys:` opens the target's row by
+  id on every datasource, also when the target names its id with `id_column:`.
+
+## 1.20.14
+
+- Buttons whose `when:` reads a list (`session.roles.contains("admin")`) now show; that condition
+  used to fail and hide them.
+- A hook refuses with its own message when a `lib/` function it calls uses `fail("…")`, and
+  `before_insert` and `validate` can read the new row's `id`.
+- `parse_json` in actions and hooks reads any JSON, and `try` / `catch` catches text that isn't JSON.
+- Fix: on PostgreSQL, saving a row with a timestamp could fail with "incorrect binary data format".
+- Fix: with integer user ids on PostgreSQL, a password change reported an error and left the
+  person's other sessions signed in.
+- Fix: a scenario test's hooks see the values that `where(..)` and `ref(..)` give a new row.
+
+## 1.20.15
+
+- An API can answer in another product's format. Each operation on a REST entity (list, create, get,
+  patch, put, delete) can be handed to one of your actions, which reads the request and writes the
+  answer. Strapi's own client works against such an API. Ask the agent for "a REST API that answers
+  like Strapi".
+- An action can set the status of its answer: `return respond(404, …)`.
+
+## 1.20.16
+
+- The agent's questions cover the window until they're answered: pick an answer, add a comment,
+  and send. Nothing behind the card reacts to keys or clicks while it's open.
+- An answer can carry a drawing: the agent sketches each option (who reaches the app, how a page
+  could look), and picking one shows its version. The picked drawing is saved with the answer.
