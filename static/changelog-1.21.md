@@ -194,3 +194,16 @@ vantage-server 1.21 read these the same way.
 - Fix: a project that opened with no data because of a mistake in a `provider/` file, or in a file
   it includes, stayed that way after you fixed it, until you reopened the project. Saving the fix
   now connects it.
+
+## 1.21.25
+
+- Fix: two ways past an API's `login:` sign-in. With `prompt: login` or `max_age` in a provider's
+  `authorize_params`, a person still signed in at the provider could get in without a password; the
+  provider must now send `auth_time`. The ID token of an earlier login could open a new session
+  after `max_age` or a sign-out.
+- Fix: on SurrealDB, a column left unset was read as holding a value. `session.link_identity` and
+  sign-ins with several providers were refused, workflows skipped records with unset `attempts`,
+  `obtain:` didn't run, changes to a row with an unset link were missing from a SQL log table, and
+  a script couldn't write back a row with an unset read-only column.
+- On SurrealDB, a full-access insert that leaves a `mandatory` tenant link empty is refused, and so
+  is an entry that names no tenant in a log table guarded by one.
