@@ -207,3 +207,17 @@ vantage-server 1.21 read these the same way.
   a script couldn't write back a row with an unset read-only column.
 - On SurrealDB, a full-access insert that leaves a `mandatory` tenant link empty is refused, and so
   is an entry that names no tenant in a log table guarded by one.
+
+## 1.21.26
+
+- Opening the agent panel puts the cursor in the prompt.
+- Fix: on macOS, dictation and automation tools couldn't find the focused text field, in the prompt
+  or anywhere else in the window.
+- Fix: a screen reader couldn't open the agent's mode, model and "+" menus, and the prompt had no
+  name.
+- Fix: after a tool filled in a text field, typing continued at the start of the text.
+
+## 1.21.27
+
+- An update is installed only if its app is unaltered, signed by Vantage's developer, and the
+  version you were offered. Before, a matching checksum was enough.
