@@ -153,3 +153,19 @@ action sends it round again. The desktop and vantage-server 1.20 run all of this
   and send. Nothing behind the card reacts to keys or clicks while it's open.
 - An answer can carry a drawing: the agent sketches each option (who reaches the app, how a page
   could look), and picking one shows its version. The picked drawing is saved with the answer.
+
+## 1.20.17
+
+- Fix: an action that calls `spawn_sim` on Vantage Server failed with "no project is open", so a
+  web button couldn't start a faker datasource's sims.
+- Fix: when a ticked step opened the progress drawer by itself, the cursor left the agent's input
+  until the drawer closed. Typing now carries on while it shows.
+
+## 1.20.18
+
+- Tests only: the label and progress widget tests that checked the same thing are merged, and the
+  checks every widget gets from `conformance!` are kept as approved exceptions.
+
+## 1.20.19
+
+- Fix: a related-record tab joined on several keys could stay blank until you switched tabs.
