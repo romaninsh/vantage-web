@@ -76,6 +76,22 @@ anywhere until you send the message.
 
 ## 1.22.11
 
-- Vantage, Vantage Nightly and every other build show the same agent conversations for a project.
-  They are kept in the project, in `.claude/vantage/`, which the project's `.gitignore` leaves out.
-  The first build to open a project brings its conversations along.
+- Vantage, Vantage Nightly and other builds from 1.22.11 on show the same agent conversations for
+  a project. They are kept in the project, in `.claude/vantage/`, which `.gitignore` leaves out,
+  and publishing or installing an app does not copy them. The first build to open a project moves
+  its own conversations there; those held by other builds are not merged in.
+
+## 1.22.12
+
+- You can no longer create or install a project in iCloud Drive, Dropbox, OneDrive, Google Drive or
+  Box, or in Desktop and Documents while iCloud syncs them, because syncing stalls the app. The
+  new-app screen, the app installer and the connect wizard ask you to choose another folder.
+
+## 1.22.13
+
+- Fix: a server API that shows a table from a datasource type an enterprise build adds (such as
+  logs) refused to start, saying the table was unknown.
+
+## 1.22.14
+
+- Fix: the macOS desktop app failed to build since the iCloud folder check in 1.22.10.
