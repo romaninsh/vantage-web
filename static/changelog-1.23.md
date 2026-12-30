@@ -28,3 +28,17 @@ pick who you are.
 - At launch, if another window has your most recent project, the app starts on the start screen.
 - Enterprise builds have New Window in the app menu (Cmd-Shift-N, or Ctrl-Shift-N outside macOS),
   which starts another copy of the app on its start screen.
+- A profile can open tunnels, such as an ssh port-forward, under `profiles.<name>.tunnels` in
+  `application.yaml`. While the profile is active, each `forward:` command runs on a free local port,
+  starts again when it stops, and runs its `login:` command when it keeps failing. Datasources read
+  the address as `${tunnel.<name>.url}`.
+- A table that receives live rows keeps the rows you are reading still when new ones arrive above
+  them; scrolled to the top, you see the new rows come in.
+- A `kind: rest` API no longer needs to list in `actions:` the actions that its `routes:`, `sign_in`
+  and entity `actions:` and `methods:` already name.
+- Fix: a `type: cmd` datasource passed `${profile.*}` in its `env:` to the program as written.
+- Fix: an action using `session.check_id_token(token)` couldn't sign in someone who already had an
+  account.
+- Fix: a sign-in action could let a token for another subject with the same verified email sign in
+  as an identity already linked (`iss`/`sub`) to someone else.
+- Fix: Enterprise builds of 1.23.2 crashed at startup.
