@@ -42,3 +42,7 @@ pick who you are.
 - Fix: a sign-in action could let a token for another subject with the same verified email sign in
   as an identity already linked (`iss`/`sub`) to someone else.
 - Fix: Enterprise builds of 1.23.2 crashed at startup.
+- Enterprise builds check for updates with our update service, sending their seat certificate, so
+  the machine shows under its company in the client portal. They are offered their company's builds.
+- Every build gets its updates only from our update service now, and the Update button shows the
+  offered build's release notes from it.
