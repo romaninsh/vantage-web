@@ -117,14 +117,15 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.m
       `<line x1="280" y1="640" x2="780" y2="640"/>`
     );
   };
-  const adaptersSvg = (hue) => codeWindow(hue, "main.rs", [
-    'let app = Vantage::load("bakery")?;',
+  const customAppSvg = (hue) => codeWindow(hue, "main.rs", [
+    "let items = db.vista_factory()",
+    "    .from_table(item_table(db))?;",
     "",
-    "ui_adapters::embed(&mut shell, &app);",
+    "let app = Router::new()",
+    '    .route("/items", get(list))',
+    "    .with_state(items);",
     "",
-    "api_adapters::rest(&app)",
-    "    .with_streaming()",
-    '    .serve("0.0.0.0:8080")?;',
+    "axum::serve(listener, app).await?;",
   ]);
   const reactSvg = (hue) => svgDoc(hue,
     rcSvg(40, 40, 760, 320, 24) +
@@ -174,7 +175,60 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.m
     );
   };
 
-  /* Layer 01 · Scenery — real meshed-cogs silhouette, recoloured to the hue. */
+  /* Layer 01 · Authentication — the API config that switches each mode on. */
+  const authPublicSvg = (hue) => codeWindow(hue, "api/web.yaml", [
+    "auth:",
+    "  local: none",
+    "",
+    "# everyone is let in,",
+    "# with no sign-in",
+  ]);
+  const authSessionSvg = (hue) => codeWindow(hue, "api/web.yaml", [
+    "auth:",
+    "  web:",
+    "    session:",
+    "      sign_in: [partner_sign_in]",
+  ]);
+  const authTokenSvg = (hue) => codeWindow(hue, "api/partner.yaml", [
+    "auth:",
+    "  prod:",
+    "    secret:",
+    "      table: api_key",
+    "      fields: [partner_id, role]",
+  ]);
+  const authOidcSvg = (hue) => svgDoc(hue,
+    `<circle cx="420" cy="340" r="120" stroke-width="7"/>` +
+    `<circle cx="420" cy="306" r="38"/>` +
+    `<path d="M346 410 a80 62 0 0 1 148 0"/>` +
+    ctSvg(hue, 420, 560, 44, "OIDC") +
+    ctSvg(hue, 420, 616, 30, "COMING SOON", 0.55)
+  );
+
+  /* Layer 02 · Permissions */
+  const permExposeSvg = (hue) => codeWindow(hue, "api/partner.yaml", [
+    "entities:",
+    "  item:",
+    "    methods: [list, get]",
+    "  order:",
+    "    methods: [list, get, create]",
+    "",
+    "mcp: { mount: main }",
+  ]);
+  const permAllowSvg = (hue) => codeWindow(hue, "table/ledger.yaml", [
+    "datasource: shop",
+    "allow:",
+    "  actions: [insert]",
+    "",
+    "# update, delete, delete_all",
+    "# and import are refused",
+  ]);
+  const permPolicySvg = (hue) => codeWindow(hue, "table/order.yaml", [
+    "invariants:",
+    "  client_id:",
+    "    must_be: session.client_id",
+  ]);
+
+  /* Layer 03 · Scenery — real meshed-cogs silhouette, recoloured to the hue. */
   const lensCogsSvg = (hue) =>
     fetch("/images/fw3-cogs.svg")
       .then((r) => r.text())
@@ -192,27 +246,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.m
         `<g stroke-width="7">${gearSvg(340, 400, 165, 12)}${gearSvg(618, 262, 100, 9)}</g>` +
         ctSvg(hue, 420, 680, 44, "ON-DEVICE LENS", 0.85)
       ));
-  const lensApiSvg = (hue) => codeWindow(hue, "lens_api.rs", [
-    "impl LensTransport for MyApi {",
-    "    async fn window(&self, w: Win)",
-    "        -> Rows {",
-    "        self.fetch(w).await",
-    "    }",
-    "}",
-    "",
-    "Lens::via(MyApi::new())",
-    "    .pre_warm(true);",
-  ]);
-  const lensWsSvg = (hue) => codeWindow(hue, "lens_ws.rs", [
-    "let lens = Lens::websocket(url)",
-    "    .reconnect(Backoff::auto());",
-    "",
-    "scenery.diff_stream()",
-    "    .forward(ws_clients)",
-    "    .await?;",
-  ]);
-
-  /* Layer 02 · Diorama */
+  /* Layer 03 · Diorama */
   const dioramaSvg = (hue) => {
     let pins = "";
     for (let i = 0; i < 7; i++) {
@@ -233,65 +267,31 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.m
       ctSvg(hue, 620, 372, 40, "DISK")
     );
   };
-  const dioramaExtSvg = (hue) => svgDoc(hue,
-    `<ellipse cx="210" cy="300" rx="90" ry="30"/>` +
-    `<line x1="120" y1="300" x2="120" y2="440"/>` +
-    `<line x1="300" y1="300" x2="300" y2="440"/>` +
-    `<path d="M120 440 a90 30 0 0 0 180 0"/>` +
-    ctSvg(hue, 210, 400, 30, "LOCAL") +
-    `<line x1="320" y1="370" x2="450" y2="370" stroke-dasharray="14 14"/>` +
-    rcSvg(460, 250, 310, 240, 20) +
-    ctSvg(hue, 615, 350, 36, "EXTERNAL") +
-    ctSvg(hue, 615, 400, 36, "CACHE") +
-    txSvg(hue, 500, 452, 24, "shared · persistent", 0.55)
+  // Requests going straight to the database, with no cache in between.
+  const noCacheSvg = (hue) => svgDoc(hue,
+    rcSvg(90, 290, 250, 170, 20) +
+    ctSvg(hue, 215, 365, 34, "REST") +
+    ctSvg(hue, 215, 410, 24, "stateless", 0.55) +
+    `<line x1="360" y1="375" x2="500" y2="375"/>` +
+    `<path d="M512 375 l-20 -12 v24 z" fill="${hue}" stroke="none"/>` +
+    `<ellipse cx="640" cy="290" rx="118" ry="38"/>` +
+    `<line x1="522" y1="290" x2="522" y2="460"/>` +
+    `<line x1="758" y1="290" x2="758" y2="460"/>` +
+    `<path d="M522 460 a118 38 0 0 0 236 0"/>` +
+    ctSvg(hue, 640, 390, 34, "DB")
   );
 
-  /* Layer 03 · Vista */
-  const vistaHubSvg = (hue) => {
-    const names = ["PG", "MYSQL", "SQLITE", "SURREAL", "MONGO", "REST", "GQL", "CSV"];
-    let sat = "";
-    names.forEach((n, i) => {
-      const a = (i / names.length) * Math.PI * 2 - Math.PI / 2;
-      const x = 420 + Math.cos(a) * 272, y = 400 + Math.sin(a) * 258;
-      sat += `<line x1="${(420 + Math.cos(a) * 96).toFixed(0)}" y1="${(400 + Math.sin(a) * 92).toFixed(0)}"
-        x2="${(x - Math.cos(a) * 68).toFixed(0)}" y2="${(y - Math.sin(a) * 30).toFixed(0)}" opacity=".55"/>`;
-      sat += rcSvg(x - 66, y - 27, 132, 54, 27, 'stroke-width="5"');
-      sat += ctSvg(hue, x, y + 9, 26, n, 0.9);
-    });
-    return svgDoc(hue,
-      `<circle cx="420" cy="400" r="92" stroke-width="7"/>` +
-      ctSvg(hue, 420, 412, 38, "VISTA") + sat
-    );
-  };
-  const vistaCustomSvg = (hue) => codeWindow(hue, "my_store.rs", [
-    "impl DataSource for MyStore {",
-    "    fn select(&self) -> Query;",
-    "    fn insert(&self, r: Rows);",
-    "    fn capabilities(&self)",
-    "        -> Caps;",
-    "}",
-  ]);
-
-  /* Layer 04 · Entity Tables */
-  const entityYamlSvg = (hue) => codeWindow(hue, "client.yaml", [
-    "entity: client",
+  /* Layer 04 · Vista */
+  const vistaYamlSvg = (hue) => codeWindow(hue, "item.yaml", [
+    "name: item",
     "columns:",
-    "  - name:  { type: string }",
-    "  - email: { unique: true }",
-    "relations:",
-    "  orders: has_many",
+    "  id:    { type: string }",
+    "  name:  { type: string }",
+    "  price: { type: int }",
+    "postgres:",
+    "  table: item",
   ], `<path d="M722 76 l12 28 28 12 -28 12 -12 28 -12 -28 -28 -12 28 -12 z" opacity=".9"/>`);
-  const entityRustSvg = (hue) => codeWindow(hue, "client.rs", [
-    "#[entity(PostgresType)]",
-    "struct Client {",
-    "    name:   String,",
-    "    email:  Email,",
-    "    orders: Rel<Order>,",
-    "}",
-  ]);
-
-  /* Layer 05 · Query Builder */
-  const queryRhaiSvg = (hue) => {
+  const vistaRhaiSvg = (hue) => {
     const blocks = ["SELECT", "JOIN", "GROUP", "ORDER"];
     let out = "";
     blocks.forEach((b, i) => {
@@ -302,48 +302,82 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.m
     });
     return svgDoc(hue,
       out +
-      txSvg(hue, 96, 510, 28, "select().from(o).inner_join(c)", 0.55) +
-      txSvg(hue, 96, 560, 28, "    .group_by(id).render()", 0.55)
+      txSvg(hue, 96, 510, 28, 'sql::select().from("item")', 0.55) +
+      txSvg(hue, 96, 560, 28, '    .group_by(sql::ident(c))', 0.55)
     );
   };
-  const queryRustSvg = (hue) => codeWindow(hue, "revenue.rs", [
-    "fn revenue(q: &Query) -> Expr {",
-    '    sum(q["qty"] * q["price"])',
-    "}",
+  const vistaRustSvg = (hue) => codeWindow(hue, "item.rs", [
+    "Table::new(\"item\", db)",
+    "  .with_id_column(\"id\")",
+    "  .with_column_of::<String>(",
+    "      \"name\")",
+    "  .with_column_of::<i64>(",
+    "      \"price\")",
+  ]);
+
+  /* Layer 05 · Backends: a hub of source names around a centre label. */
+  const sourcesSvg = (centre, names) => (hue) => {
+    let sat = "";
+    names.forEach((n, i) => {
+      const a = (i / names.length) * Math.PI * 2 - Math.PI / 2;
+      const x = 420 + Math.cos(a) * 250, y = 400 + Math.sin(a) * 236;
+      sat += `<line x1="${(420 + Math.cos(a) * 96).toFixed(0)}" y1="${(400 + Math.sin(a) * 92).toFixed(0)}"
+        x2="${(x - Math.cos(a) * 80).toFixed(0)}" y2="${(y - Math.sin(a) * 30).toFixed(0)}" opacity=".55"/>`;
+      sat += rcSvg(x - 80, y - 27, 160, 54, 27, 'stroke-width="5"');
+      sat += ctSvg(hue, x, y + 9, 26, n, 0.9);
+    });
+    return svgDoc(hue,
+      `<circle cx="420" cy="400" r="92" stroke-width="7"/>` +
+      ctSvg(hue, 420, 412, 38, centre) + sat
+    );
+  };
+  const cliSvg = (hue) => codeWindow(hue, "terminal", [
+    "$ aws s3api list-buckets \\",
+    "    --output json",
     "",
-    'db.call("sp_close_month", args)',
-    "    .await?;",
+    "{ \"Buckets\": [",
+    "  { \"Name\": \"orders-eu\" },",
+    "  { \"Name\": \"orders-us\" }",
+    "] }",
   ]);
 
   /* ── Layer + variant catalogue ─────────────────────────── */
 
+  // One entry per layer section, one variant per `.fw3-var` in it, in the
+  // same order; `rust` marks hand-coded alternatives for the summary table.
   const LAYERS = [
     { hue: "#818cf8", variants: [
       { label: "VANTAGE UI", svg: uiBlueprintSvg },
-      { label: "CUSTOM UI", svg: customUiSvg, rust: true, status: "Custom build" },
-      { label: "ADAPTERS", svg: adaptersSvg, rust: true },
-      { label: "REACT + API", svg: reactSvg, rust: true },
+      { label: "VANTAGE SERVER", svg: reactSvg },
+      { label: "ENTERPRISE", svg: customUiSvg, rust: true, status: "Custom build" },
+      { label: "CUSTOM APP", svg: customAppSvg, rust: true },
     ]},
     { hue: "#22d3ee", variants: [
-      { label: "SCENERY", svg: lensCogsSvg },
-      { label: "LENS · API", svg: lensApiSvg, rust: true },
-      { label: "LENS · WS", svg: lensWsSvg, rust: true },
+      { label: "PUBLIC", svg: authPublicSvg },
+      { label: "USER SIGN-IN", svg: authSessionSvg },
+      { label: "TOKENS", svg: authTokenSvg },
+      { label: "THIRD-PARTY", svg: authOidcSvg, status: "Coming soon" },
     ]},
     { hue: "#34d399", variants: [
-      { label: "DIORAMA", svg: dioramaSvg },
-      { label: "DIORAMA · EXT", svg: dioramaExtSvg, rust: true },
+      { label: "EXPOSED DATA", svg: permExposeSvg },
+      { label: "ALLOWED ACTIONS", svg: permAllowSvg },
+      { label: "POLICIES", svg: permPolicySvg, status: "Enterprise" },
     ]},
     { hue: "#a78bfa", variants: [
-      { label: "VISTA", svg: vistaHubSvg },
-      { label: "CUSTOM SOURCE", svg: vistaCustomSvg, rust: true },
+      { label: "SCENERY", svg: lensCogsSvg },
+      { label: "DIORAMA", svg: dioramaSvg },
+      { label: "NO CACHE", svg: noCacheSvg },
     ]},
     { hue: "#fbbf24", variants: [
-      { label: "ENTITY TABLES", svg: entityYamlSvg },
-      { label: "CUSTOM ENTITIES", svg: entityRustSvg, rust: true },
+      { label: "YAML", svg: vistaYamlSvg },
+      { label: "RHAI", svg: vistaRhaiSvg },
+      { label: "RUST", svg: vistaRustSvg, rust: true },
     ]},
     { hue: "#fb7185", variants: [
-      { label: "QUERY BUILDER", svg: queryRhaiSvg },
-      { label: "CUSTOM QUERIES", svg: queryRustSvg, rust: true },
+      { label: "SQL", svg: sourcesSvg("SQL", ["POSTGRES", "MYSQL", "SQLITE"]) },
+      { label: "NOSQL", svg: sourcesSvg("NOSQL", ["SURREAL", "MONGO", "DYNAMO"]) },
+      { label: "APIS", svg: sourcesSvg("API", ["REST", "GRAPHQL", "K8S", "AWS"]) },
+      { label: "CLI", svg: cliSvg },
     ]},
   ];
   const N = LAYERS.length;
@@ -376,7 +410,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.m
   };
 
   /* The outro summary: one table row per layer with the chosen component. */
-  const LAYER_NAMES = ["Presentation", "Scenery", "Diorama", "Vista", "Entity Tables", "Query Builder"];
+  const LAYER_NAMES = ["Runtime", "Authentication", "Permissions", "Caching", "Vista", "Backends"];
   const variantName = (i, vi) =>
     layerSections[i]?.querySelectorAll(".fw3-var h2")[vi]?.textContent || "";
 

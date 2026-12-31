@@ -64,6 +64,8 @@
     letter-spacing:-.02em;line-height:1.08}
   .fw3-body{margin-top:.9rem;display:grid;gap:.7rem;font-size:.98rem;line-height:1.65;color:var(--color-text-2)}
   .fw3-body code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em;color:var(--hue)}
+  /* A side note under a slide's main text, such as platform availability. */
+  .fw3-body .fw3-note{font-size:.82rem;color:var(--color-text-3)}
   .fw3-chips{margin-top:1.15rem;display:flex;flex-wrap:wrap;gap:.5rem}
   .fw3-chip{display:inline-flex;align-items:center;gap:.4rem;
     font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.72rem;color:var(--color-text-2);
@@ -156,65 +158,62 @@
 <section class="fw3-sec fw3-hero" data-fw3="hero">
     <div class="fw3-wrap">
         <p class="kicker mb-4">The Vantage framework</p>
-        <h1 class="text-display">One engine. Six layers.<br>Cut it open.</h1>
-        <p class="mx-auto mt-5 max-w-xl text-lg text-text-2">Under Vantage&nbsp;UI runs a compiled Rust data engine.
-        Scroll — each layer lifts away until you reach the query builder at the core. Every layer swaps.</p>
+        <h1 class="text-display">GUI + Web App + API + MCP</h1>
+        <p class="mx-auto mt-5 max-w-xl text-lg text-text-2">Vantage&nbsp;Server is a drop-in replacement for Vantage&nbsp;UI that runs your app in the cloud.
+        No desktop GUI, but it serves the WebSocket, REST and MCP protocols from a cloud-native container.</p>
     </div>
 </section>
 
-<!-- ── Layer 00 · Presentation ──────────────────────────── -->
+<!-- ── Layer 00 · Runtime ───────────────────────────────── -->
 <section class="fw3-sec" id="fw3-l0" data-fw3="0" data-side="left" style="--hue:#818cf8">
     <div class="fw3-wrap">
         <div class="fw3-panel">
-            <span class="fw3-kicker">Layer 00 · Presentation</span>
+            <span class="fw3-kicker">Layer 00 · Runtime</span>
             <div class="fw3-varstack">
                 <div class="fw3-var on">
                     <h2 class="fw3-name">Vantage UI</h2>
                     <div class="fw3-body">
-                        <p>Open an existing app with Vantage&nbsp;UI — or ask an AI agent to build a custom one from your data source using CRUD, forms and lists and dashboard. Forever free.</p>
-                        <p>Runs on macOS &amp; Linux today; Windows builds are delivered for enterprise customers.</p>
+                        <p>With a built-in LLM coding agent, Vantage&nbsp;UI is your ultimate development studio: preview your backend data structure, as well as all your APIs, containers and services.</p>
+                        <p class="fw3-note">Runs on macOS today; Linux and Windows coming later.</p>
                     </div>
                     <div class="fw3-chips">
                         <span class="fw3-chip ok"><span class="material-symbols-outlined">sell</span>Free</span>
-                        <span class="fw3-chip ok"><span class="material-symbols-outlined">bolt</span>Built into Vantage UI</span>
                         <span class="fw3-chip"><span class="material-symbols-outlined">download</span>One-click download</span>
                         <span class="fw3-chip"><span class="material-symbols-outlined">code</span>YAML + Rhai</span>
                     </div>
                 </div>
                 <div class="fw3-var">
-                    <h2 class="fw3-name">Vantage custom UI</h2>
+                    <h2 class="fw3-name">Vantage Server</h2>
                     <div class="fw3-body">
-                        <p>Need widgets the standard packaging doesn't ship — dashboards, specialised graphs, bespoke controls? We extend Vantage&nbsp;UI with custom UI elements built for your workflows.</p>
-                        <p>A dedicated build only your organisation runs — the same engine underneath, a richer surface on top.</p>
+                        <p>Runs your app in the cloud: a static React frontend, with the WebSocket, REST and MCP protocols, sessions, sign-in and rate limits.</p>
+                        <p>A cloud-native container, with free builds for AMD64 and ARM.</p>
+                    </div>
+                    <div class="fw3-chips">
+                        <span class="fw3-chip ok"><span class="material-symbols-outlined">sell</span>Free</span>
+                        <span class="fw3-chip"><span class="material-symbols-outlined">cloud</span>Cloud-native</span>
+                        <span class="fw3-chip"><span class="material-symbols-outlined">code</span>YAML + Rhai</span>
+                    </div>
+                </div>
+                <div class="fw3-var">
+                    <h2 class="fw3-name">Vantage UI Enterprise</h2>
+                    <div class="fw3-body">
+                        <p>A custom build of Vantage&nbsp;UI for your organisation. Include your own backends, auth, widgets and policies, and manage releases and apps across your organisation.</p>
                     </div>
                     <div class="fw3-chips">
                         <span class="fw3-chip rust"><span class="material-symbols-outlined">handshake</span>Built by our team</span>
-                        <span class="fw3-chip"><span class="material-symbols-outlined">monitoring</span>Custom widgets</span>
                         <span class="fw3-chip"><span class="material-symbols-outlined">workspace_premium</span>Dedicated build</span>
+                        <span class="fw3-chip"><span class="material-symbols-outlined">code</span>Coding Optional</span>
                     </div>
                 </div>
                 <div class="fw3-var">
-                    <h2 class="fw3-name">UI &amp; API adapters</h2>
+                    <h2 class="fw3-name">Custom App</h2>
                     <div class="fw3-body">
-                        <p>Swap the console for your own shell. <code>vantage-ui-adapters</code> embeds the engine into your UI framework; <code>api-adapters</code> exposes it as REST and live-streaming endpoints.</p>
-                        <p>A thin layer of hand-written Rust wires it up — the engine underneath stays identical.</p>
+                        <p>Code your own Rust app or server with the open-source Vantage crates, following our <a href="https://vantage-ui.com/book/intro/step3-axum-server.html">API guide</a>.</p>
+                        <p>Rust, Axum and the open-source Vantage crates, in any shape or form.</p>
                     </div>
                     <div class="fw3-chips">
                         <span class="fw3-chip rust"><span class="material-symbols-outlined">settings</span>Requires Coding</span>
-                        <span class="fw3-chip"><span class="material-symbols-outlined">extension</span>vantage-ui-adapters</span>
-                        <span class="fw3-chip"><span class="material-symbols-outlined">api</span>api-adapters</span>
-                    </div>
-                </div>
-                <div class="fw3-var">
-                    <h2 class="fw3-name">React + your code</h2>
-                    <div class="fw3-body">
-                        <p>Keep your frontend. Point React — or anything else — at the streaming API endpoints and consume the same typed, cached, reactive data.</p>
-                        <p>You own the UI code; Vantage owns the data path behind it.</p>
-                    </div>
-                    <div class="fw3-chips">
-                        <span class="fw3-chip rust"><span class="material-symbols-outlined">settings</span>Requires Coding</span>
-                        <span class="fw3-chip"><span class="material-symbols-outlined">web</span>Your frontend</span>
-                        <span class="fw3-chip"><span class="material-symbols-outlined">stream</span>Live endpoints</span>
+                        <span class="fw3-chip"><span class="material-symbols-outlined">code</span>YAML + Rhai optional</span>
                     </div>
                 </div>
             </div>
@@ -228,46 +227,101 @@
     </div>
 </section>
 
-<!-- ── Layer 01 · Scenery ───────────────────────────────── -->
+<!-- ── Layer 01 · Authentication ────────────────────────── -->
 <section class="fw3-sec" id="fw3-l1" data-fw3="1" data-side="right" style="--hue:#22d3ee">
     <div class="fw3-wrap">
         <div class="fw3-panel">
-            <span class="fw3-kicker">Layer 01 · Reactive viewport</span>
+            <span class="fw3-kicker">Layer 01 · Authentication</span>
             <div class="fw3-varstack">
                 <div class="fw3-var on">
-                    <h2 class="fw3-name">Scenery</h2>
+                    <h2 class="fw3-name">Public</h2>
                     <div class="fw3-body">
-                        <p>A live viewport onto a fragment of your data. A Scenery subscribes and streams every change to the elements bound to it — sort, page and filter are part of the viewport itself.</p>
-                        <p>How data flows in is a <em>Lens</em> strategy. The on-device default just works.</p>
+                        <p>Serve your app with no sign-in at all, or give every visitor an anonymous session of their own, which suits share links.</p>
+                        <p>The desktop app never signs in: it already holds your database credentials. Authentication applies to everyone reaching your app through Vantage&nbsp;Server.</p>
+                    </div>
+                    <div class="fw3-chips">
+                        <span class="fw3-chip ok"><span class="material-symbols-outlined">bolt</span>Built into Vantage Server</span>
+                    </div>
+                </div>
+                <div class="fw3-var">
+                    <h2 class="fw3-name">User sign-in</h2>
+                    <div class="fw3-body">
+                        <p>Users sign in with a password through an action in your own project and receive a session token.</p>
+                        <p>Sessions are re-checked while in use, expire on your rules, and can be revoked one by one or all at once.</p>
+                    </div>
+                    <div class="fw3-chips">
+                        <span class="fw3-chip ok"><span class="material-symbols-outlined">bolt</span>Built into Vantage Server</span>
+                        <span class="fw3-chip"><span class="material-symbols-outlined">code</span>YAML + Rhai</span>
+                    </div>
+                </div>
+                <div class="fw3-var">
+                    <h2 class="fw3-name">Token authentication</h2>
+                    <div class="fw3-body">
+                        <p>API keys for REST and MCP clients, issued from Vantage&nbsp;UI and stored only as a hash.</p>
+                        <p>Fixed tokens and long-lived machine sessions cover your own services and scripts.</p>
+                    </div>
+                    <div class="fw3-chips">
+                        <span class="fw3-chip ok"><span class="material-symbols-outlined">bolt</span>Built into Vantage Server</span>
+                    </div>
+                </div>
+                <div class="fw3-var">
+                    <h2 class="fw3-name">Third-party sign-in</h2>
+                    <div class="fw3-body">
+                        <p>Sign in through your identity provider, such as Google or Microsoft, over OIDC.</p>
+                        <p>The mode is already reserved in the API configuration; support is on its way.</p>
+                    </div>
+                    <div class="fw3-chips">
+                        <span class="fw3-chip"><span class="material-symbols-outlined">schedule</span>Coming soon</span>
+                    </div>
+                </div>
+            </div>
+            <button type="button" class="fw3-arrow prev" data-dir="-1" aria-label="Previous alternative"><span class="material-symbols-outlined">chevron_left</span></button>
+            <button type="button" class="fw3-arrow next" data-dir="1" aria-label="Next alternative"><span class="material-symbols-outlined">chevron_right</span></button>
+            <div class="fw3-varnav">
+                <span class="fw3-vardots"><i class="on"></i><i></i><i></i><i></i></span>
+                <span class="fw3-varcap">Swap this layer</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── Layer 02 · Permissions ───────────────────────────── -->
+<section class="fw3-sec" id="fw3-l2" data-fw3="2" data-side="left" style="--hue:#34d399">
+    <div class="fw3-wrap">
+        <div class="fw3-panel">
+            <span class="fw3-kicker">Layer 02 · Permissions</span>
+            <div class="fw3-varstack">
+                <div class="fw3-var on">
+                    <h2 class="fw3-name">Exposed data</h2>
+                    <div class="fw3-body">
+                        <p>Expose only the data you want. Each API lists the tables and actions it serves, and anything left off the list stays private.</p>
+                        <p>REST adds per-table methods, and MCP tools follow the same reach, so an agent sees no more than a person would.</p>
+                    </div>
+                    <div class="fw3-chips">
+                        <span class="fw3-chip ok"><span class="material-symbols-outlined">bolt</span>Built into Vantage Server</span>
+                        <span class="fw3-chip"><span class="material-symbols-outlined">code</span>YAML + Rhai</span>
+                    </div>
+                </div>
+                <div class="fw3-var">
+                    <h2 class="fw3-name">Allowed actions</h2>
+                    <div class="fw3-body">
+                        <p>Allow or deny inserts, updates, deletes and imports per table, or lock a single column. An append-only ledger is one line: <code>allow: { actions: [insert] }</code>.</p>
+                        <p>A refused write is an error that names the rule that refused it.</p>
                     </div>
                     <div class="fw3-chips">
                         <span class="fw3-chip ok"><span class="material-symbols-outlined">bolt</span>Built into Vantage UI</span>
-                        <span class="fw3-chip"><span class="material-symbols-outlined">stream</span>Streams changes</span>
-                        <span class="fw3-chip"><span class="material-symbols-outlined">unfold_more</span>Virtualised paging</span>
+                        <span class="fw3-chip ok"><span class="material-symbols-outlined">bolt</span>Built into Vantage Server</span>
                     </div>
                 </div>
                 <div class="fw3-var">
-                    <h2 class="fw3-name">Lens · API adapter</h2>
+                    <h2 class="fw3-name">Policies</h2>
                     <div class="fw3-body">
-                        <p>Rehome the Lens onto your API tier: sceneries fetch through your own service, with pre-warmed caches tuned for a large number of active viewports.</p>
-                        <p>You implement the Lens transport in Rust; every scenery keeps the same contract.</p>
+                        <p>Central policies limit rows, hide or mask columns, and keep each tenant inside its own data, whether the request comes from a person, an API client or an agent.</p>
+                        <p>Part of every Vantage&nbsp;Server deploy, and of Vantage&nbsp;UI Enterprise on the desktop.</p>
                     </div>
                     <div class="fw3-chips">
-                        <span class="fw3-chip rust"><span class="material-symbols-outlined">settings</span>Requires Coding</span>
-                        <span class="fw3-chip"><span class="material-symbols-outlined">hub</span>Server-side Lens</span>
-                        <span class="fw3-chip"><span class="material-symbols-outlined">speed</span>Pre-warmed</span>
-                    </div>
-                </div>
-                <div class="fw3-var">
-                    <h2 class="fw3-name">Lens · WebSocket</h2>
-                    <div class="fw3-body">
-                        <p>Stream scenery diffs over WebSocket — the same reactive contract, pushed across the wire to remote clients in real time.</p>
-                        <p>Push, not poll: your Rust service forwards the diff stream; screens stay live everywhere.</p>
-                    </div>
-                    <div class="fw3-chips">
-                        <span class="fw3-chip rust"><span class="material-symbols-outlined">settings</span>Requires Coding</span>
-                        <span class="fw3-chip"><span class="material-symbols-outlined">swap_vert</span>Live diffs</span>
-                        <span class="fw3-chip"><span class="material-symbols-outlined">bolt</span>Push, not poll</span>
+                        <span class="fw3-chip ok"><span class="material-symbols-outlined">bolt</span>Built into Vantage Server</span>
+                        <span class="fw3-chip"><span class="material-symbols-outlined">workspace_premium</span>Enterprise</span>
                     </div>
                 </div>
             </div>
@@ -281,164 +335,158 @@
     </div>
 </section>
 
-<!-- ── Layer 02 · Diorama ───────────────────────────────── -->
-<section class="fw3-sec" id="fw3-l2" data-fw3="2" data-side="left" style="--hue:#34d399">
-    <div class="fw3-wrap">
-        <div class="fw3-panel">
-            <span class="fw3-kicker">Layer 02 · Local cache</span>
-            <div class="fw3-varstack">
-                <div class="fw3-var on">
-                    <h2 class="fw3-name">Diorama</h2>
-                    <div class="fw3-body">
-                        <p>A high-performance local cache that keeps your working set close — reads come back in microseconds, refresh strategy is yours to script.</p>
-                        <p>Ships as an ephemeral memory + disk cache. When the network gets flaky, the screen above it never blanks.</p>
-                    </div>
-                    <div class="fw3-chips">
-                        <span class="fw3-chip ok"><span class="material-symbols-outlined">bolt</span>Built into Vantage UI</span>
-                        <span class="fw3-chip"><span class="material-symbols-outlined">speed</span>Latency collapsed</span>
-                        <span class="fw3-chip"><span class="material-symbols-outlined">database</span>Memory + disk</span>
-                    </div>
-                </div>
-                <div class="fw3-var">
-                    <h2 class="fw3-name">External cache</h2>
-                    <div class="fw3-body">
-                        <p>Point the Diorama at a cache your infrastructure already runs — shared between instances, surviving restarts, warmed by your own pipelines.</p>
-                        <p>A custom integration written in Rust against the cache contract.</p>
-                    </div>
-                    <div class="fw3-chips">
-                        <span class="fw3-chip rust"><span class="material-symbols-outlined">settings</span>Requires Coding</span>
-                        <span class="fw3-chip"><span class="material-symbols-outlined">cloud</span>Shared cache</span>
-                        <span class="fw3-chip"><span class="material-symbols-outlined">restart_alt</span>Survives restarts</span>
-                    </div>
-                </div>
-            </div>
-            <button type="button" class="fw3-arrow prev" data-dir="-1" aria-label="Previous alternative"><span class="material-symbols-outlined">chevron_left</span></button>
-            <button type="button" class="fw3-arrow next" data-dir="1" aria-label="Next alternative"><span class="material-symbols-outlined">chevron_right</span></button>
-            <div class="fw3-varnav">
-                <span class="fw3-vardots"><i class="on"></i><i></i></span>
-                <span class="fw3-varcap">Swap this layer</span>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- ── Layer 03 · Vista ─────────────────────────────────── -->
+<!-- ── Layer 03 · Caching ───────────────────────────────── -->
 <section class="fw3-sec" id="fw3-l3" data-fw3="3" data-side="right" style="--hue:#a78bfa">
     <div class="fw3-wrap">
         <div class="fw3-panel">
-            <span class="fw3-kicker">Layer 03 · Universal interface</span>
+            <span class="fw3-kicker">Layer 03 · Caching</span>
             <div class="fw3-varstack">
                 <div class="fw3-var on">
-                    <h2 class="fw3-name">Vista</h2>
+                    <h2 class="fw3-name">Scenery</h2>
                     <div class="fw3-body">
-                        <p>One handle with the same read and write surface over every backend. SQL dialects, SurrealDB, MongoDB, REST and GraphQL APIs, AWS, CSV, CLI tools — the full list lives on the <a href="/features/">features page</a>.</p>
-                        <p>Vista is capability-aware: it exploits what your data server can do and compensates for what it can't.</p>
+                        <p>Scenery powers GUI widgets, and your React site over WebSocket too. Data is reactive everywhere: it updates automatically the moment it changes on the server.</p>
+                        <p>Scenery also handles loading on scroll, live forms and network congestion.</p>
                     </div>
                     <div class="fw3-chips">
                         <span class="fw3-chip ok"><span class="material-symbols-outlined">bolt</span>Built into Vantage UI</span>
-                        <span class="fw3-chip"><span class="material-symbols-outlined">hub</span>12+ backends</span>
-                        <span class="fw3-chip"><span class="material-symbols-outlined">tune</span>Capability-aware</span>
+                        <span class="fw3-chip ok"><span class="material-symbols-outlined">bolt</span>Built into Vantage Server</span>
                     </div>
                 </div>
                 <div class="fw3-var">
-                    <h2 class="fw3-name">Custom DataSource</h2>
+                    <h2 class="fw3-name">Diorama</h2>
                     <div class="fw3-body">
-                        <p>Anything can become a Vista. Implement the <code>DataSource</code> contract for your internal store, private queue or vendor API — and every layer above gains it instantly.</p>
-                        <p>This is exactly what our dedicated commercial builds add for partners.</p>
+                        <p>A local cache that keeps your working set close: reads come back in microseconds, and it can sort and search even where the source can't.</p>
+                        <p>An ephemeral memory and disk cache. When the network gets flaky, the screen above it never blanks.</p>
                     </div>
                     <div class="fw3-chips">
-                        <span class="fw3-chip rust"><span class="material-symbols-outlined">settings</span>Requires Coding</span>
-                        <span class="fw3-chip"><span class="material-symbols-outlined">extension</span>DataSource trait</span>
-                        <span class="fw3-chip"><span class="material-symbols-outlined">join</span>One handle</span>
+                        <span class="fw3-chip ok"><span class="material-symbols-outlined">bolt</span>Built into Vantage UI</span>
+                        <span class="fw3-chip ok"><span class="material-symbols-outlined">bolt</span>Built into Vantage Server</span>
+                    </div>
+                </div>
+                <div class="fw3-var">
+                    <h2 class="fw3-name">No cache</h2>
+                    <div class="fw3-body">
+                        <p>Skip caching entirely: every operation goes straight to the persistence layer, so each request sees the data exactly as the database holds it.</p>
+                        <p>This is how the stateless REST API works. Use it for thin clients, scripts and integrations that make one call at a time.</p>
+                    </div>
+                    <div class="fw3-chips">
+                        <span class="fw3-chip ok"><span class="material-symbols-outlined">bolt</span>Built into Vantage Server</span>
                     </div>
                 </div>
             </div>
             <button type="button" class="fw3-arrow prev" data-dir="-1" aria-label="Previous alternative"><span class="material-symbols-outlined">chevron_left</span></button>
             <button type="button" class="fw3-arrow next" data-dir="1" aria-label="Next alternative"><span class="material-symbols-outlined">chevron_right</span></button>
             <div class="fw3-varnav">
-                <span class="fw3-vardots"><i class="on"></i><i></i></span>
+                <span class="fw3-vardots"><i class="on"></i><i></i><i></i></span>
                 <span class="fw3-varcap">Swap this layer</span>
             </div>
         </div>
     </div>
 </section>
 
-<!-- ── Layer 04 · Entity Tables ─────────────────────────── -->
+<!-- ── Layer 04 · Vista ─────────────────────────────────── -->
 <section class="fw3-sec" id="fw3-l4" data-fw3="4" data-side="left" style="--hue:#fbbf24">
     <div class="fw3-wrap">
         <div class="fw3-panel">
-            <span class="fw3-kicker">Layer 04 · Business logic</span>
+            <span class="fw3-kicker">Layer 04 · Vista</span>
             <div class="fw3-varstack">
                 <div class="fw3-var on">
-                    <h2 class="fw3-name">Entity Tables</h2>
+                    <h2 class="fw3-name">YAML</h2>
                     <div class="fw3-body">
-                        <p>Business entities described declaratively through Vantage&nbsp;UI — columns, relations, computed expressions — in YAML and Rhai your coding agent is happy to write for you.</p>
-                        <p>Change a model without shipping a binary; it all lives in git next to everything else.</p>
+                        <p>Describe each table in YAML: its columns, types, relations and the data source it lives in. Your coding agent is happy to write it for you, and it lives in git next to everything else.</p>
+                        <p>Change a definition and it reloads on the spot, with nothing to recompile.</p>
                     </div>
                     <div class="fw3-chips">
                         <span class="fw3-chip ok"><span class="material-symbols-outlined">bolt</span>Built into Vantage UI</span>
-                        <span class="fw3-chip"><span class="material-symbols-outlined">smart_toy</span>AI-written</span>
-                        <span class="fw3-chip"><span class="material-symbols-outlined">description</span>Declarative</span>
+                        <span class="fw3-chip ok"><span class="material-symbols-outlined">bolt</span>Built into Vantage Server</span>
                     </div>
                 </div>
                 <div class="fw3-var">
-                    <h2 class="fw3-name">Custom entity models</h2>
+                    <h2 class="fw3-name">Rhai</h2>
                     <div class="fw3-body">
-                        <p>Promote entities to real Rust types — compile-time checked columns, relations and subqueries. Refactor a large codebase and the compiler walks every use with you.</p>
-                        <p>Built for type safety and robustness where it matters most.</p>
+                        <p>Add Rhai where YAML runs out: computed columns, query-defined tables, aggregates and database-specific extensions.</p>
+                        <p>Scripts load with the YAML, so a change is live without a rebuild.</p>
+                    </div>
+                    <div class="fw3-chips">
+                        <span class="fw3-chip ok"><span class="material-symbols-outlined">bolt</span>Built into Vantage UI</span>
+                        <span class="fw3-chip ok"><span class="material-symbols-outlined">bolt</span>Built into Vantage Server</span>
+                    </div>
+                </div>
+                <div class="fw3-var">
+                    <h2 class="fw3-name">Rust</h2>
+                    <div class="fw3-body">
+                        <p>Define tables as Rust types with the open-source Vantage crates: compile-time checked columns, relations and subqueries, wrapped into a Vista for every layer above.</p>
+                        <p>Refactor a large codebase and the compiler walks every use with you.</p>
                     </div>
                     <div class="fw3-chips">
                         <span class="fw3-chip rust"><span class="material-symbols-outlined">settings</span>Requires Coding</span>
-                        <span class="fw3-chip"><span class="material-symbols-outlined">verified</span>Typed columns</span>
-                        <span class="fw3-chip"><span class="material-symbols-outlined">account_tree</span>Relations &amp; subqueries</span>
                     </div>
                 </div>
             </div>
             <button type="button" class="fw3-arrow prev" data-dir="-1" aria-label="Previous alternative"><span class="material-symbols-outlined">chevron_left</span></button>
             <button type="button" class="fw3-arrow next" data-dir="1" aria-label="Next alternative"><span class="material-symbols-outlined">chevron_right</span></button>
             <div class="fw3-varnav">
-                <span class="fw3-vardots"><i class="on"></i><i></i></span>
+                <span class="fw3-vardots"><i class="on"></i><i></i><i></i></span>
                 <span class="fw3-varcap">Swap this layer</span>
             </div>
         </div>
     </div>
 </section>
 
-<!-- ── Layer 05 · Query Builder ─────────────────────────── -->
+<!-- ── Layer 05 · Backends ──────────────────────────────── -->
 <section class="fw3-sec" id="fw3-l5" data-fw3="5" data-side="right" style="--hue:#fb7185">
     <div class="fw3-wrap">
         <div class="fw3-panel">
-            <span class="fw3-kicker">Layer 05 · The core</span>
+            <span class="fw3-kicker">Layer 05 · Backends</span>
             <div class="fw3-varstack">
                 <div class="fw3-var on">
-                    <h2 class="fw3-name">Query Builder</h2>
+                    <h2 class="fw3-name">SQL</h2>
                     <div class="fw3-body">
-                        <p>A multi-dialect, composable query builder at the very bottom. One expression model that renders to SQL dialects, SurrealQL and more — nested, joined and aggregated without string glue.</p>
-                        <p>Scripted straight from Vantage&nbsp;UI in Rhai: joins, aggregates, drill-downs — no recompile.</p>
+                        <p>PostgreSQL, MySQL and SQLite, through one multi-dialect query builder: joins, aggregates and subqueries rendered for each dialect, with no string glue.</p>
+                        <p>Your existing schema stays as it is; Vantage describes it, it doesn't migrate it.</p>
                     </div>
                     <div class="fw3-chips">
                         <span class="fw3-chip ok"><span class="material-symbols-outlined">bolt</span>Built into Vantage UI</span>
-                        <span class="fw3-chip"><span class="material-symbols-outlined">translate</span>Multi-dialect</span>
-                        <span class="fw3-chip"><span class="material-symbols-outlined">stacks</span>Composable</span>
+                        <span class="fw3-chip ok"><span class="material-symbols-outlined">bolt</span>Built into Vantage Server</span>
                     </div>
                 </div>
                 <div class="fw3-var">
-                    <h2 class="fw3-name">Custom queries</h2>
+                    <h2 class="fw3-name">NoSQL</h2>
                     <div class="fw3-body">
-                        <p>Go below the scripts: hand-craft queries in Rust, integrate stored procedures, or wrap a custom API as an expression — and every layer above can use it.</p>
-                        <p>The bedrock is open; this is where dedicated builds go deepest.</p>
+                        <p>SurrealDB, MongoDB and DynamoDB, using each database's own strengths: record links, graph traversal and live change feeds where the source has them.</p>
+                        <p>The same grids, forms and APIs work on top, with no SQL in sight.</p>
                     </div>
                     <div class="fw3-chips">
-                        <span class="fw3-chip rust"><span class="material-symbols-outlined">settings</span>Requires Coding</span>
-                        <span class="fw3-chip"><span class="material-symbols-outlined">functions</span>Stored procedures</span>
-                        <span class="fw3-chip"><span class="material-symbols-outlined">api</span>Custom APIs</span>
+                        <span class="fw3-chip ok"><span class="material-symbols-outlined">bolt</span>Built into Vantage UI</span>
+                        <span class="fw3-chip ok"><span class="material-symbols-outlined">bolt</span>Built into Vantage Server</span>
+                    </div>
+                </div>
+                <div class="fw3-var">
+                    <h2 class="fw3-name">APIs</h2>
+                    <div class="fw3-body">
+                        <p>REST and GraphQL APIs, Kubernetes and AWS become tables like any other: paged, and sortable or searchable where the API allows.</p>
+                        <p>Retries and a health indicator keep screens useful when an API has a bad day.</p>
+                    </div>
+                    <div class="fw3-chips">
+                        <span class="fw3-chip ok"><span class="material-symbols-outlined">bolt</span>Built into Vantage UI</span>
+                        <span class="fw3-chip ok"><span class="material-symbols-outlined">bolt</span>Built into Vantage Server</span>
+                    </div>
+                </div>
+                <div class="fw3-var">
+                    <h2 class="fw3-name">CLI</h2>
+                    <div class="fw3-body">
+                        <p>Any command-line tool that prints JSON, such as the <code>aws</code> CLI, becomes a data source. A small script per table shapes the arguments.</p>
+                        <p>Drill-downs pass the parent row's id along, so master and detail screens work with no API or database behind them.</p>
+                    </div>
+                    <div class="fw3-chips">
+                        <span class="fw3-chip ok"><span class="material-symbols-outlined">bolt</span>Built into Vantage UI</span>
                     </div>
                 </div>
             </div>
             <button type="button" class="fw3-arrow prev" data-dir="-1" aria-label="Previous alternative"><span class="material-symbols-outlined">chevron_left</span></button>
             <button type="button" class="fw3-arrow next" data-dir="1" aria-label="Next alternative"><span class="material-symbols-outlined">chevron_right</span></button>
             <div class="fw3-varnav">
-                <span class="fw3-vardots"><i class="on"></i><i></i></span>
+                <span class="fw3-vardots"><i class="on"></i><i></i><i></i><i></i></span>
                 <span class="fw3-varcap">Swap this layer</span>
             </div>
         </div>
